@@ -6,6 +6,24 @@ const scriptStart=html.indexOf('<script>');
 const scriptEnd=html.indexOf('</script>',scriptStart+8);
 if(scriptStart<0||scriptEnd<0)throw Error('Missing inline renderer script');
 new vm.Script(html.slice(scriptStart+8,scriptEnd),{filename:'public/index.html'});
+const vertexShader=html.match(/const vs="([\\s\\S]*?)";\\s*const fs=/)?.[1];
+const fragmentShader=html.match(/const fs="([\\s\\S]*?)";/)?.[1];
+if(!vertexShader||!fragmentShader)throw Error('Could not extract WebGL shaders');
+function assertBalancedShader(source,name){
+ const pairs={')':'(','}':'{',']':'['},stack=[];
+ for(const ch of source){
+  if(ch==='('||ch==='{'||ch==='[')stack.push(ch);
+  else if(ch===')'||ch==='}'||ch===']'){
+   if(stack.pop()!==pairs[ch])throw Error(name+' has an unmatched '+ch);
+  }
+ }
+ if(stack.length)throw Error(name+' has an unclosed '+stack[stack.length-1]);
+}
+assertBalancedShader(vertexShader,'Vertex shader');
+assertBalancedShader(fragmentShader,'Fragment shader');
+if(!vertexShader.includes('gl_Position=')||!vertexShader.includes('gl_PointSize='))throw Error('Vertex shader outputs are incomplete');
+if(!fragmentShader.includes('gl_FragColor='))throw Error('Fragment shader output is missing');
+
 if(!html.includes('return{x:strength*direction*.074,z:strength*across*.050,strength}'))throw Error('Wind direction must be signed');
 if(!html.includes('float petalMask=1.0-step(.5,abs(aKind-6.0));'))throw Error('Petal flex must be restricted to petals');
 if(!html.includes('p=pivot+rotateAxis(rel,headAxis,ha)'))throw Error('Flower heads must tilt with the wind');

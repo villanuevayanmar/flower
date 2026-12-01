@@ -111,3 +111,4 @@ __attribute__((visibility("default"))) void build_scene(void){
 }
 __attribute__((visibility("default"))) int get_points_ptr(void){return (int)(uintptr_t)points;}
 __attribute__((visibility("default"))) int get_points_count(void){return point_count;}
+__attribute__((visibility("default"))) int get_points_stride(void){return (int)(sizeof(Vertex)/sizeof(float));}

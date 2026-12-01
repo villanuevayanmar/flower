@@ -2,7 +2,7 @@
 
 A point-cloud bouquet with a dominant golden-yellow palette. Three open blooms, an unopened bud, curved stems, leaves, raised petal veins, pollen-bearing stamens, and floating pollen are generated in C and compiled to WebAssembly.
 
-The browser renderer supports a full 360-degree drag view. Wind animation uses a slowly changing gust field driving damped spring responses: the stalk bends from its anchored base, flower heads lag and twist gently, and leaves flutter and rotate independently. Petal edges flex slightly in the airflow. The motion is intentionally irregular and restrained rather than a repeating wave.
+The browser renderer supports a full 360-degree drag view. Wind animation uses a slowly changing gust field driving damped spring responses: the stalk bends from its anchored base, flower heads lag and tilt with the wind direction, and leaves flutter and rotate independently. Petal edges flex slightly in the airflow. The motion is intentionally irregular and restrained rather than a repeating wave.
 
 The movement model is inspired by plant biomechanics research on wind-induced bending, stem vibration and damping, flower reorientation, and the separate motion of leaves relative to supporting stems. It is a visual approximation, not a species-calibrated simulation.
 

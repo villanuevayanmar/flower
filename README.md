@@ -9,10 +9,10 @@ The browser uses a small WebGL renderer to display the C-generated points. Petal
 Requires Clang with the `wasm32-unknown-unknown` target and `wasm-ld`.
 
 ```sh
-./scripts/build-wasm.sh
+sh ./scripts/build-wasm.sh
 ```
 
-This compiles `src/flower.c` into `public/flower.wasm`.
+This compiles `src/flower.c` into `public/flower.wasm`. The GitHub Actions workflow rebuilds and commits this file when the C geometry or build script changes.
 
 ## Test
 
@@ -24,4 +24,4 @@ node scripts/wasm-smoke.mjs
 
 ## Deploy
 
-Serve `public/` as a static site. The runtime files are `index.html` and `flower.wasm`.
+Vercel serves `public/` as a static site. The precompiled WebAssembly file is committed to the repository, so Vercel does not need a C compiler.

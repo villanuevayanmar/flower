@@ -1,6 +1,6 @@
 #include <stdint.h>
 typedef struct { float x,y,z,r,g,b,size,seed; } Vertex;
-#define MAX_POINTS 160000
+#define MAX_POINTS 260000
 #define PI 3.14159265358979323846f
 #define TAU 6.28318530717958647692f
 static Vertex points[MAX_POINTS];
@@ -23,16 +23,24 @@ static void put(float x,float y,float z,float r,float g,float b,float size){if(p
 static void basis(const float*a0,float*U,float*V,float*A){for(int i=0;i<3;i++)A[i]=a0[i];norm(A);float ref[3]={0,0,1};if(absf(A[2])>.92f){ref[1]=1;ref[2]=0;}cross(ref,A,U);norm(U);cross(A,U,V);norm(V);}
 static void petal_point(const float*c,const float*U,const float*V,const float*A,float angle,float L,float W,float u,float v,float*out){
  float ca=cosf2(angle),sa=sinf2(angle),D[3]={U[0]*ca+V[0]*sa,U[1]*ca+V[1]*sa,U[2]*ca+V[2]*sa},T[3]={-U[0]*sa+V[0]*ca,-U[1]*sa+V[1]*ca,-U[2]*sa+V[2]*ca};
- float s=sinf2(PI*u);if(s<0)s=0;float w=W*sqrtf2(s)*sqrtf2(sqrtf2(s)),rad=.075f+L*u,side=v*w,curl=.10f*s-.18f*u*u*u+.025f*sinf2(u*TAU*1.4f+angle)*v*v;
+ float s=sinf2(PI*u);if(s<0)s=0;float w=W*sqrtf2(s)*sqrtf2(sqrtf2(s)),rad=.075f+L*u+.025f*sinf2(PI*u),side=v*w,curl=.075f*s-.16f*u*u*u+.105f*v*v*s+.018f*sinf2(u*TAU*1.4f+angle)*v*v+.012f*sinf2(u*PI*2.0f+angle)*v;
  for(int j=0;j<3;j++)out[j]=c[j]+D[j]*rad+T[j]*side+A[j]*curl;
+}
+static void petal_back_point(const float*c,const float*U,const float*V,const float*A,float angle,float L,float W,float u,float v,float*out){
+ petal_point(c,U,V,A,angle,L,W,u,v,out);
+ float s=sinf2(PI*u);if(s<0)s=0;
+ float thickness=.026f+.012f*s;
+ for(int j=0;j<3;j++)out[j]-=A[j]*thickness;
 }
 static void add_petal(const float*c,const float*U,const float*V,const float*A,float angle,float L,float W,int samples,int layer){
  const float g0[3]={1,.66f,.035f},g1[3]={1,.88f,.18f},g2[3]={1,.97f,.60f},amber[3]={.93f,.34f,.015f};
  float D[3]={U[0]*cosf2(angle)+V[0]*sinf2(angle),U[1]*cosf2(angle)+V[1]*sinf2(angle),U[2]*cosf2(angle)+V[2]*sinf2(angle)};
  for(int i=0;i<samples;i++){float u=.015f+rangef(0,.97f),v=rangef(-1,1),av=absf(v),p[3],col[3];petal_point(c,U,V,A,angle,L,W,u,v,p);mix3(g0,g1,smooth(.05f,.72f,u),col);mix3(col,g2,smooth(.68f,.99f,u)*.75f,col);float nectar=(1-smooth(.11f,.46f,u))*(1-smooth(.08f,.30f,av));mix3(col,amber,nectar*.78f,col);mix3(col,g2,smooth(.82f,1,av)*.24f,col);
-  float n[3]={A[0]*.72f+D[0]*.28f,A[1]*.72f+D[1]*.28f,A[2]*.72f+D[2]*.28f};norm(n);float light=clampf(n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2],0,1),shade=(.62f+.48f*light)*rangef(.91f,1.09f)*(1-.10f*av);put(p[0],p[1],p[2],col[0]*shade,col[1]*shade,col[2]*shade,rangef(1.1f,2.0f));
+  float n[3]={A[0]*.72f+D[0]*.28f,A[1]*.72f+D[1]*.28f,A[2]*.72f+D[2]*.28f};norm(n);float light=clampf(n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2],0,1),shade=(.62f+.48f*light)*rangef(.91f,1.09f)*(1-.10f*av);put(p[0],p[1],p[2],col[0]*shade,col[1]*shade,col[2]*shade,rangef(1.25f,2.05f));
+  const float underside[3]={.58f,.30f,.035f};float pb[3],bc[3];petal_back_point(c,U,V,A,angle,L,W,u,v,pb);mix3(col,underside,.34f,bc);float bs=shade*.82f*rangef(.94f,1.05f);put(pb[0],pb[1],pb[2],bc[0]*bs,bc[1]*bs,bc[2]*bs,rangef(1.15f,1.85f));
  }
- for(int rib=-2;rib<=2;rib++)for(int k=0;k<=42;k+=2){float u=.08f+.88f*(float)k/42,v=(float)rib*.34f,p[3];petal_point(c,U,V,A,angle,L,W,u,v,p);float b=rib==0?.22f:.10f;put(p[0],p[1],p[2]+A[2]*.006f,.98f,.77f,.20f,b*1.7f);}
+ for(int rib=-2;rib<=2;rib++)for(int k=0;k<=42;k+=2){float u=.08f+.88f*(float)k/42,v=(float)rib*.34f,p[3],pb[3];petal_point(c,U,V,A,angle,L,W,u,v,p);petal_back_point(c,U,V,A,angle,L,W,u,v,pb);float b=rib==0?.22f:.10f;put(p[0],p[1],p[2]+A[2]*.006f,.98f,.77f,.20f,b*1.7f);put(pb[0],pb[1],pb[2],.66f,.39f,.055f,b*1.15f);}
+ for(int side=-1;side<=1;side+=2)for(int k=0;k<36;k++){float u=.06f+.90f*(float)k/35,v=(float)side*1.015f,p[3],pb[3];petal_point(c,U,V,A,angle,L,W,u,v,p);petal_back_point(c,U,V,A,angle,L,W,u,v,pb);put(p[0],p[1],p[2],1,.85f,.34f,1.45f);put(pb[0],pb[1],pb[2],.65f,.36f,.045f,1.15f);}
  if(layer==0)for(int j=0;j<75;j++){float u=rangef(.06f,.34f),v=rangef(-.88f,.88f),p[3];petal_point(c,U,V,A,angle,L,W,u,v,p);put(p[0],p[1],p[2]+.008f,1,.72f,.12f,rangef(1,1.8f));}
 }
 static void add_center(const float*c,const float*A,float radius){
@@ -46,18 +54,22 @@ static void add_center(const float*c,const float*A,float radius){
 static void add_bloom(const float*c,const float*axis,float L,float seed){float U[3],V[3],A[3];basis(axis,U,V,A);for(int i=0;i<6;i++){float a=seed+TAU*i/6+rangef(-.035f,.035f),len=L*(i%2?1.02f:.90f),w=L*(i%2?.235f:.205f);add_petal(c,U,V,A,a,len,w,3300,i%2);}add_center(c,A,L*.205f);}
 static void add_stem(const float*a,const float*ctrl,const float*b,float radius){for(int i=0;i<5200;i++){float t=rnd(),m=1-t,ang=rnd()*TAU,center[3];for(int j=0;j<3;j++)center[j]=m*m*a[j]+2*m*t*ctrl[j]+t*t*b[j];float dx=cosf2(ang),dz=sinf2(ang),r=radius*rangef(.75f,1.15f),sh=rangef(.78f,1.14f);put(center[0]+dx*r,center[1]+rangef(-.012f,.012f),center[2]+dz*r,.12f*sh,.34f*sh,.055f*sh,rangef(1,1.65f));}}
 static void add_leaf(const float*start,const float*dir0,float L,float width){float dir[3]={dir0[0],dir0[1],dir0[2]};norm(dir);float ref[3]={0,0,1},U[3],V[3];cross(ref,dir,U);norm(U);cross(dir,U,V);norm(V);float angle=rangef(0,TAU),ca=cosf2(angle),sa=sinf2(angle),D[3]={U[0]*ca+V[0]*sa,U[1]*ca+V[1]*sa,U[2]*ca+V[2]*sa},T[3]={-U[0]*sa+V[0]*ca,-U[1]*sa+V[1]*ca,-U[2]*sa+V[2]*ca};
- for(int i=0;i<3400;i++){float u=rangef(.015f,.99f),v=rangef(-1,1),s=sinf2(PI*u);if(s<0)s=0;float side=v*width*sqrtf2(s),curl=.06f*s-.10f*u*u,p[3];for(int j=0;j<3;j++)p[j]=start[j]+D[j]*(u*L)+T[j]*side+dir[j]*curl;float edge=absf(v),sh=rangef(.76f,1.12f),green=.18f+.12f*u+.17f*(1-edge);put(p[0],p[1],p[2],.035f*sh,green*sh,.02f*sh,rangef(1.05f,1.75f));}
+ for(int i=0;i<3400;i++){float u=rangef(.015f,.99f),v=rangef(-1,1),s=sinf2(PI*u);if(s<0)s=0;float side=v*width*sqrtf2(s),curl=.06f*s-.10f*u*u+.035f*v*v*s,p[3];for(int j=0;j<3;j++)p[j]=start[j]+D[j]*(u*L)+T[j]*side+dir[j]*curl;float edge=absf(v),sh=rangef(.76f,1.12f),green=.18f+.12f*u+.17f*(1-edge);put(p[0],p[1],p[2],.035f*sh,green*sh,.02f*sh,rangef(1.1f,1.8f));float pb[3];for(int j=0;j<3;j++)pb[j]=p[j]-dir[j]*(.025f+.008f*s);put(pb[0],pb[1],pb[2],.025f*sh,.14f*sh,.018f*sh,rangef(1.0f,1.55f));}
  for(int k=0;k<38;k++){float u=(float)k/38,s=sinf2(PI*u),p[3];for(int j=0;j<3;j++)p[j]=start[j]+D[j]*(u*L)+dir[j]*(.06f*s-.10f*u*u);put(p[0],p[1],p[2],.38f,.58f,.16f,1.35f);}
 }
-static void add_bud(const float*c,const float*axis,float L){float U[3],V[3],A[3];basis(axis,U,V,A);for(int i=0;i<8200;i++){float u=rangef(.01f,.99f),a=rnd()*TAU,s=sinf2(PI*u);if(s<0)s=0;float r=.24f*L*sqrtf2(s),rib=1+.08f*cosf2(a*3),cs=cosf2(a),sn=sinf2(a),x=c[0]+A[0]*u*L+(U[0]*cs+V[0]*sn)*r*rib,y=c[1]+A[1]*u*L+(U[1]*cs+V[1]*sn)*r*rib,z=c[2]+A[2]*u*L+(U[2]*cs+V[2]*sn)*r*rib,tip=smooth(.55f,.98f,u),sh=rangef(.78f,1.12f);put(x,y,z,mixf(.18f,.95f,tip)*sh,mixf(.36f,.72f,tip)*sh,mixf(.045f,.12f,tip)*sh,rangef(1.1f,1.8f));}
- for(int k=0;k<3;k++)for(int j=0;j<55;j++){float u=.45f+.52f*j/54,a=TAU*k/3,r=.24f*L*sinf2(PI*u),x=c[0]+A[0]*u*L+(U[0]*cosf2(a)+V[0]*sinf2(a))*r,y=c[1]+A[1]*u*L+(U[1]*cosf2(a)+V[1]*sinf2(a))*r,z=c[2]+A[2]*u*L+(U[2]*cosf2(a)+V[2]*sinf2(a))*r;put(x,y,z,1,.75f,.12f,1.4f);}
+static void add_bud(const float*c,const float*axis,float L){float U[3],V[3],A[3];basis(axis,U,V,A);for(int i=0;i<8200;i++){float u=rangef(.01f,.99f),a=rnd()*TAU,s=sinf2(PI*u);if(s<0)s=0;float r=.24f*L*sqrtf2(s),rib=1+.08f*cosf2(a*3),cs=cosf2(a),sn=sinf2(a),x=c[0]+A[0]*u*L+(U[0]*cs+V[0]*sn)*r*rib,y=c[1]+A[1]*u*L+(U[1]*cs+V[1]*sn)*r*rib,z=c[2]+A[2]*u*L+(U[2]*cs+V[2]*sn)*r*rib,tip=smooth(.34f,.88f,u),sh=rangef(.78f,1.12f);put(x,y,z,mixf(.20f,1.0f,tip)*sh,mixf(.34f,.84f,tip)*sh,mixf(.035f,.16f,tip)*sh,rangef(1.1f,1.85f));}
+ for(int k=0;k<3;k++){
+  float a=TAU*k/3;
+  for(int j=0;j<55;j++){float u=.45f+.52f*j/54,r=.24f*L*sinf2(PI*u),x=c[0]+A[0]*u*L+(U[0]*cosf2(a)+V[0]*sinf2(a))*r,y=c[1]+A[1]*u*L+(U[1]*cosf2(a)+V[1]*sinf2(a))*r,z=c[2]+A[2]*u*L+(U[2]*cosf2(a)+V[2]*sinf2(a))*r;put(x,y,z,1,.75f,.12f,1.4f);}
+  for(int j=0;j<950;j++){float u=rangef(.48f,.98f),ang=a+.11f*sinf2(u*PI*1.8f),s=sinf2(PI*u);if(s<0)s=0;float r=.24f*L*sqrtf2(s)*1.012f,cs=cosf2(ang),sn=sinf2(ang),x=c[0]+A[0]*u*L+(U[0]*cs+V[0]*sn)*r,y=c[1]+A[1]*u*L+(U[1]*cs+V[1]*sn)*r,z=c[2]+A[2]*u*L+(U[2]*cs+V[2]*sn)*r,shine=rangef(.86f,1.12f);put(x,y,z,shine,rangef(.68f,.86f),rangef(.10f,.20f),rangef(1.15f,1.9f));}
+ }
 }
 __attribute__((visibility("default"))) void build_scene(void){
  point_count=0;rng=0x71A5C93Du;
- const float root[3]={.03f,-2.40f,-.18f};
+ const float root1[3]={-.17f,-2.40f,-.18f},root2[3]={.02f,-2.43f,-.15f},root3[3]={.19f,-2.40f,-.12f},rootb[3]={.38f,-2.34f,-.28f};
  const float c1[3]={-.20f,1.18f,.12f},a1[3]={-.14f,.25f,.94f},c2[3]={.20f,.34f,.34f},a2[3]={.14f,.10f,.98f},c3[3]={-.10f,-.58f,.20f},a3[3]={-.28f,-.12f,.95f},bud[3]={.42f,1.70f,-.32f},ab[3]={.16f,.91f,.38f};
- const float s1[3]={-.20f,1.10f,-.22f},s2[3]={.20f,.28f,-.22f},s3[3]={-.10f,-.58f,-.16f},sb[3]={.42f,1.60f,-.30f},k1[3]={-.04f,-.35f,-.10f},k2[3]={.16f,-.70f,-.12f},k3[3]={.02f,-1.45f,-.12f},kb[3]={.20f,.45f,-.24f};
- add_stem(s1,k1,root,.035f);add_stem(s2,k2,root,.035f);add_stem(s3,root,root,.035f);add_stem(sb,kb,root,.026f);
+ const float s1[3]={-.20f,1.10f,-.22f},s2[3]={.20f,.28f,-.22f},s3[3]={-.10f,-.58f,-.16f},sb[3]={.42f,1.60f,-.30f},k1[3]={-.12f,-.30f,-.10f},k2[3]={.12f,-.72f,-.12f},k3[3]={.08f,-1.48f,-.12f},kb[3]={.27f,.42f,-.24f};
+ add_stem(s1,k1,root1,.022f);add_stem(s2,k2,root2,.022f);add_stem(s3,k3,root3,.020f);add_stem(sb,kb,rootb,.018f);
  add_leaf((float[3]){-.22f,.34f,-.20f},(float[3]){-.72f,.40f,.18f},1.28f,.24f);
  add_leaf((float[3]){.12f,-.48f,-.18f},(float[3]){.85f,.25f,.15f},1.30f,.25f);
  add_leaf((float[3]){-.04f,-1.12f,-.18f},(float[3]){-.82f,.18f,.10f},1.15f,.23f);

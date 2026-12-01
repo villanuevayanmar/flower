@@ -15,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: flower-wasm-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,4 +44,6 @@ jobs:
             exit 0
           fi
           git commit -m "Build flower WebAssembly"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main

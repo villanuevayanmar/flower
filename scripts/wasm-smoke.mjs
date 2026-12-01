@@ -6,7 +6,6 @@ const scriptStart=html.indexOf('<script>');
 const scriptEnd=html.indexOf('</script>',scriptStart+8);
 if(scriptStart<0||scriptEnd<0)throw Error('Missing inline renderer script');
 new vm.Script(html.slice(scriptStart+8,scriptEnd),{filename:'public/index.html'});
-new vm.Script(inlineScript[1],{filename:'public/index.html'});
 const {instance}=await WebAssembly.instantiate(bytes,{});
 const api=instance.exports;
 for(const n of ['memory','build_scene','get_points_ptr','get_points_count','get_points_stride'])if(!(n in api))throw Error('Missing export: '+n);

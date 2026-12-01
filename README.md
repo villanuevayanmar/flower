@@ -49,7 +49,6 @@ Both smoke tests check the vertex counts and reject non-finite geometry values.
 
 This is a static site with no backend, environment variables, or runtime functions. Configure Vercel to serve the `public/` directory with the **Other** framework preset. The C code is compiled before deployment; Vercel serves the HTML and `.wasm` output.
 
-### Controls
+### Presentation
 
-- Move the pointer to gently orbit the flower.
-- Use the Pause motion button or Spacebar to pause and resume.
+The page contains only the animated sunflower centered on a pure black background. It has no visible labels, buttons, or navigation.

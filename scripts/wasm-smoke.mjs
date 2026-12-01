@@ -6,8 +6,8 @@ const scriptStart=html.indexOf('<script>');
 const scriptEnd=html.indexOf('</script>',scriptStart+8);
 if(scriptStart<0||scriptEnd<0)throw Error('Missing inline renderer script');
 new vm.Script(html.slice(scriptStart+8,scriptEnd),{filename:'public/index.html'});
-const vertexShader=html.match(/const vs="([\\s\\S]*?)";\\s*const fs=/)?.[1];
-const fragmentShader=html.match(/const fs="([\\s\\S]*?)";/)?.[1];
+const vertexShader=html.match(/const vs="([\s\S]*?)";\s*const fs=/)?.[1];
+const fragmentShader=html.match(/const fs="([\s\S]*?)";/)?.[1];
 if(!vertexShader||!fragmentShader)throw Error('Could not extract WebGL shaders');
 function assertBalancedShader(source,name){
  const pairs={')':'(','}':'{',']':'['},stack=[];

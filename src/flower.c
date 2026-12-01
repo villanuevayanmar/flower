@@ -52,7 +52,30 @@ static void add_center(const float*c,const float*A,float radius){
  }
 }
 static void add_bloom(const float*c,const float*axis,float L,float seed){float U[3],V[3],A[3];basis(axis,U,V,A);for(int i=0;i<6;i++){float a=seed+TAU*i/6+rangef(-.035f,.035f),len=L*(i%2?1.02f:.90f),w=L*(i%2?.235f:.205f);add_petal(c,U,V,A,a,len,w,3300,i%2);}add_center(c,A,L*.205f);}
-static void add_stem(const float*a,const float*ctrl,const float*b,float radius){for(int i=0;i<5200;i++){float t=rnd(),m=1-t,ang=rnd()*TAU,center[3];for(int j=0;j<3;j++)center[j]=m*m*a[j]+2*m*t*ctrl[j]+t*t*b[j];float dx=cosf2(ang),dz=sinf2(ang),r=radius*rangef(.75f,1.15f),sh=rangef(.78f,1.14f);put(center[0]+dx*r,center[1]+rangef(-.012f,.012f),center[2]+dz*r,.12f*sh,.34f*sh,.055f*sh,rangef(1,1.65f));}}
+static void add_stem(const float*a,const float*ctrl,const float*b,float radius){for(int i=0;i<5200;i++){float t=rnd(),m=1-t,ang=rnd()*TAU,center[3];for(int j=0;j<3;j++)center[j]=m*m*a[j]+2*m*t*ctrl[j]+t*t*b[j];float dx=cosf2(ang),dz=sinf2(ang),r=radius*(1.18f-.43f*t)*rangef(.75f,1.15f),sh=rangef(.78f,1.14f);put(center[0]+dx*r,center[1]+rangef(-.012f,.012f),center[2]+dz*r,.12f*sh,.34f*sh,.055f*sh,rangef(1,1.65f));}}
+static void add_calyx(const float*center,const float*axis,float radius){
+ float U[3],V[3],A[3];basis(axis,U,V,A);
+ for(int i=0;i<6800;i++){
+  float t=rangef(0,1),angle=rnd()*TAU;
+  float r=radius*(.035f+.94f*t),back=-.205f+.175f*t;
+  float cs=cosf2(angle),sn=sinf2(angle),shade=rangef(.78f,1.12f);
+  float x=center[0]+A[0]*back+(U[0]*cs+V[0]*sn)*r;
+  float y=center[1]+A[1]*back+(U[1]*cs+V[1]*sn)*r;
+  float z=center[2]+A[2]*back+(U[2]*cs+V[2]*sn)*r;
+  put(x,y,z,.045f*shade,.23f*shade,.025f*shade,rangef(1.15f,1.85f));
+ }
+ for(int petal=0;petal<6;petal++){
+  float angle=TAU*(float)petal/6;
+  float cs=cosf2(angle),sn=sinf2(angle);
+  for(int i=0;i<110;i++){
+   float t=(float)i/109,back=-.19f+.16f*t,r=radius*(.025f+.78f*t);
+   float x=center[0]+A[0]*back+(U[0]*cs+V[0]*sn)*r;
+   float y=center[1]+A[1]*back+(U[1]*cs+V[1]*sn)*r;
+   float z=center[2]+A[2]*back+(U[2]*cs+V[2]*sn)*r;
+   put(x,y,z,.09f,.32f,.035f,1.45f);
+  }
+ }
+}
 static void add_leaf(const float*start,const float*dir0,float L,float width){float dir[3]={dir0[0],dir0[1],dir0[2]};norm(dir);float ref[3]={0,0,1},U[3],V[3];cross(ref,dir,U);norm(U);cross(dir,U,V);norm(V);float angle=rangef(0,TAU),ca=cosf2(angle),sa=sinf2(angle),D[3]={U[0]*ca+V[0]*sa,U[1]*ca+V[1]*sa,U[2]*ca+V[2]*sa},T[3]={-U[0]*sa+V[0]*ca,-U[1]*sa+V[1]*ca,-U[2]*sa+V[2]*ca};
  for(int i=0;i<3400;i++){float u=rangef(.015f,.99f),v=rangef(-1,1),s=sinf2(PI*u);if(s<0)s=0;float side=v*width*sqrtf2(s),curl=.06f*s-.10f*u*u+.035f*v*v*s,p[3];for(int j=0;j<3;j++)p[j]=start[j]+D[j]*(u*L)+T[j]*side+dir[j]*curl;float edge=absf(v),sh=rangef(.76f,1.12f),green=.18f+.12f*u+.17f*(1-edge);put(p[0],p[1],p[2],.035f*sh,green*sh,.02f*sh,rangef(1.1f,1.8f));float pb[3];for(int j=0;j<3;j++)pb[j]=p[j]-dir[j]*(.025f+.008f*s);put(pb[0],pb[1],pb[2],.025f*sh,.14f*sh,.018f*sh,rangef(1.0f,1.55f));}
  for(int k=0;k<38;k++){float u=(float)k/38,s=sinf2(PI*u),p[3];for(int j=0;j<3;j++)p[j]=start[j]+D[j]*(u*L)+dir[j]*(.06f*s-.10f*u*u);put(p[0],p[1],p[2],.38f,.58f,.16f,1.35f);}
@@ -68,13 +91,13 @@ __attribute__((visibility("default"))) void build_scene(void){
  point_count=0;rng=0x71A5C93Du;
  const float root1[3]={-.17f,-2.40f,-.18f},root2[3]={.02f,-2.43f,-.15f},root3[3]={.19f,-2.40f,-.12f},rootb[3]={.38f,-2.34f,-.28f};
  const float c1[3]={-.20f,1.18f,.12f},a1[3]={-.14f,.25f,.94f},c2[3]={.20f,.34f,.34f},a2[3]={.14f,.10f,.98f},c3[3]={-.10f,-.58f,.20f},a3[3]={-.28f,-.12f,.95f},bud[3]={.42f,1.70f,-.32f},ab[3]={.16f,.91f,.38f};
- const float s1[3]={-.20f,1.10f,-.22f},s2[3]={.20f,.28f,-.22f},s3[3]={-.10f,-.58f,-.16f},sb[3]={.42f,1.60f,-.30f},k1[3]={-.12f,-.30f,-.10f},k2[3]={.12f,-.72f,-.12f},k3[3]={.08f,-1.48f,-.12f},kb[3]={.27f,.42f,-.24f};
- add_stem(s1,k1,root1,.022f);add_stem(s2,k2,root2,.022f);add_stem(s3,k3,root3,.020f);add_stem(sb,kb,rootb,.018f);
+ const float s1[3]={-.175f,1.135f,-.049f},s2[3]={.176f,.323f,.173f},s3[3]={-.052f,-.560f,.039f},sb[3]={.401f,1.564f,-.377f},k1[3]={-.12f,-.30f,-.10f},k2[3]={.12f,-.72f,-.12f},k3[3]={.08f,-1.48f,-.12f},kb[3]={.27f,.42f,-.24f};
+ add_stem(s1,k1,root1,.024f);add_stem(s2,k2,root2,.024f);add_stem(s3,k3,root3,.022f);add_stem(sb,kb,rootb,.020f);
  add_leaf((float[3]){-.22f,.34f,-.20f},(float[3]){-.72f,.40f,.18f},1.28f,.24f);
  add_leaf((float[3]){.12f,-.48f,-.18f},(float[3]){.85f,.25f,.15f},1.30f,.25f);
  add_leaf((float[3]){-.04f,-1.12f,-.18f},(float[3]){-.82f,.18f,.10f},1.15f,.23f);
  add_leaf((float[3]){.14f,-1.65f,-.15f},(float[3]){.74f,.30f,.14f},.94f,.20f);
- add_bloom(c1,a1,.86f,.22f);add_bloom(c2,a2,.90f,1.18f);add_bloom(c3,a3,.78f,2.05f);add_bud(bud,ab,.70f);
+ add_calyx(c1,a1,.155f);add_calyx(c2,a2,.160f);add_calyx(c3,a3,.140f);add_calyx(bud,ab,.105f);\n add_bloom(c1,a1,.86f,.22f);add_bloom(c2,a2,.90f,1.18f);add_bloom(c3,a3,.78f,2.05f);add_bud(bud,ab,.70f);
  for(int i=0;i<1700;i++){float x=rangef(-1.65f,1.65f),y=rangef(-.05f,2.45f),z=rangef(-.65f,.8f);if(rnd()>.38f)continue;float sh=rangef(.55f,1);put(x,y,z,1,.68f*sh,.16f*sh,rangef(1,2.1f));}
 }
 __attribute__((visibility("default"))) int get_points_ptr(void){return (int)(uintptr_t)points;}

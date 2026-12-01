@@ -1,5 +1,10 @@
 import fs from 'node:fs';
+import vm from 'node:vm';
 const bytes=fs.readFileSync(new URL('../public/flower.wasm',import.meta.url));
+const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const inlineScript=html.match(/<script>([\\s\\S]*?)<\\/script>/);
+if(!inlineScript)throw Error('Missing inline renderer script');
+new vm.Script(inlineScript[1],{filename:'public/index.html'});
 const {instance}=await WebAssembly.instantiate(bytes,{});
 const api=instance.exports;
 for(const n of ['memory','build_scene','get_points_ptr','get_points_count','get_points_stride'])if(!(n in api))throw Error('Missing export: '+n);

@@ -2,7 +2,7 @@
 
 A point-cloud lily bouquet with a dominant golden-yellow palette. Three open blooms, an unopened bud, curved stems, leaves, raised petal veins, pollen-bearing stamens, and floating pollen are generated in C and compiled to WebAssembly.
 
-The browser uses a small WebGL renderer to display the C-generated points. Petals and pollen shimmer subtly, and pointer movement gently changes the viewing angle. The page contains only the flower on a black background.
+The browser uses a small WebGL renderer to display the C-generated points. Drag or swipe horizontally to rotate the bouquet through a full 360-degree view; vertical dragging changes the viewing angle. The motion has light inertia. Petals and pollen have a restrained flowing wave. The page contains only the flower on a black background.
 
 ## Build
 

@@ -1,54 +1,27 @@
 # lily
 
-## SOL — A Study in Light
+A point-cloud lily bouquet with a dominant golden-yellow palette. Three open blooms, an unopened bud, curved stems, leaves, raised petal veins, pollen-bearing stamens, and floating pollen are generated in C and compiled to WebAssembly.
 
-A browser-based procedural sunflower. **The flower geometry is generated in C**, compiled to WebAssembly, and rendered as an animated point cloud with WebGL.
+The browser uses a small WebGL renderer to display the C-generated points. Petals and pollen shimmer subtly, and pointer movement gently changes the viewing angle. The page contains only the flower on a black background.
 
-Live site: https://lily-yanmar.vercel.app
+## Build
 
-### What the C code creates
-
-`src/sunflower.c` generates the scene geometry:
-
-- Two layered rings of golden-yellow petals
-- A dark, spiral-patterned seed disk
-- A curved green stem and two veined leaves
-- Fine petal veins and drifting pollen points
-
-The C module exports point and line buffers through WebAssembly memory. The browser reads those buffers and sends them to WebGL. JavaScript is limited to the browser host: loading the module, setting up WebGL, handling pointer input, and running the animation loop.
-
-### Run locally
-
-The compiled WebAssembly module is in `public/`. Serve that directory with any static HTTP server:
-
-```sh
-python3 -m http.server 8080 --directory public
-```
-
-Open http://localhost:8080.
-
-### Rebuild WebAssembly
-
-You need Clang with the `wasm32-unknown-unknown` target and `wasm-ld`:
+Requires Clang with the `wasm32-unknown-unknown` target and `wasm-ld`.
 
 ```sh
 ./scripts/build-wasm.sh
 ```
 
-### Tests
+This compiles `src/flower.c` into `public/flower.wasm`.
+
+## Test
 
 ```sh
-node scripts/wasm-smoke.mjs
-cc -std=c11 -O2 scripts/native-smoke.c -lm -o /tmp/lily-native-smoke
+cc -std=c11 -O2 scripts/native-smoke.c -o /tmp/lily-native-smoke
 /tmp/lily-native-smoke
+node scripts/wasm-smoke.mjs
 ```
 
-Both smoke tests check the vertex counts and reject non-finite geometry values.
+## Deploy
 
-### Deploy to Vercel
-
-This is a static site with no backend, environment variables, or runtime functions. Configure Vercel to serve the `public/` directory with the **Other** framework preset. The C code is compiled before deployment; Vercel serves the HTML and `.wasm` output.
-
-### Presentation
-
-The page contains only the animated sunflower centered on a pure black background. It has no visible labels, buttons, or navigation.
+Serve `public/` as a static site. The runtime files are `index.html` and `flower.wasm`.

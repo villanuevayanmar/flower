@@ -41,6 +41,18 @@ canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid #f3c64e;out
   gl.clearColor(0,0,0,1);gl.enable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
   const hash=(n,seed)=>{const v=Math.sin(n*127.1+seed*311.7)*43758.5453;return v-Math.floor(v);};function noise1(x,seed){const i=Math.floor(x),f=x-i,s=f*f*(3-2*f),a=hash(i,seed),b=hash(i+1,seed);return a+(b-a)*s;}function breeze(t){const broad=noise1(t*.12,7),detail=noise1(t*.38,29),strength=.08+.92*(broad*.72+detail*.28),direction=(noise1(t*.067,53)-.5)*2,across=(noise1(t*.091,97)-.5)*2;return{x:strength*direction*.074,z:strength*across*.050,strength};}function spring(s,target,k,damping,dt){s.velocity+=((target-s.value)*k-s.velocity*damping)*dt;s.value+=s.velocity*dt;return s.value;}const stemX={value:0,velocity:0},stemZ={value:0,velocity:0},heads=Array.from({length:4},()=>({value:0,velocity:0})),leaves=Array.from({length:4},()=>({value:0,velocity:0}));let lastFrame=performance.now();const start=lastFrame;function draw(now){const dt=Math.min((now-lastFrame)/1000,.04);lastFrame=now;const t=(now-start)/1000,wind=breeze(t);const bx=spring(stemX,wind.x,11,6.2,dt),bz=spring(stemZ,wind.z,11,6.2,dt);const bendMagnitude=Math.hypot(bx,bz);const headTargets=[bendMagnitude*.68,bendMagnitude*.54,bendMagnitude*.76,bendMagnitude*.48];const headValues=heads.map((s,i)=>spring(s,headTargets[i],5.8,3.8,dt));const leafFactors=[[.76,.45],[-.72,.38],[.82,-.32],[-.62,-.54]];const leafValues=leaves.map((s,i)=>{const f=leafFactors[i];const local=(noise1(t*1.75,131+i*17)-.5)*.022*wind.strength;return spring(s,(wind.x*f[0]+wind.z*f[1])*1.25+local,22,7.4,dt);});if(!dragging){yaw+=velocityX*dt;pitch=Math.max(-1.28,Math.min(1.28,pitch+velocityY*dt));velocityX*=Math.exp(-3.7*dt);velocityY*=Math.exp(-6.3*dt);if(Math.abs(velocityX)<.001)velocityX=0;if(Math.abs(velocityY)<.001)velocityY=0;}gl.uniform2f(rotationLoc,yaw,pitch);gl.uniform2f(stemBendLoc,bx,bz);gl.uniform4f(headAnglesLoc,headValues[0],headValues[1],headValues[2],headValues[3]);gl.uniform4f(leafAnglesLoc,leafValues[0],leafValues[1],leafValues[2],leafValues[3]);gl.uniform1f(gustLoc,wind.strength);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.depthMask(false);gl.uniform1f(glowLoc,1);gl.drawArrays(gl.POINTS,0,count);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);gl.uniform1f(glowLoc,0);gl.drawArrays(gl.POINTS,0,count);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);requestAnimationFrame(draw);}
   requestAnimationFrame(draw);
- }catch(e){console.error("Flower renderer:",e);canvas.style.display="none";fallback.style.display="block";}
+ }catch(e){
+  console.error("Flower renderer:",e);
+  canvas.style.display="none";
+  if(new URLSearchParams(location.search).get("debug")==="1"){
+   fallback.style.display="none";
+   const panel=document.createElement("pre");
+   panel.textContent="3D RENDERER ERROR\\n"+(e&&e.stack?e.stack:String(e));
+   panel.style.cssText="position:fixed;inset:auto 12px 20px;padding:14px;max-height:55vh;overflow:auto;background:#171717;color:#ffb4a9;border:1px solid #733;border-radius:8px;font:12px/1.5 monospace;white-space:pre-wrap;z-index:10";
+   document.body.appendChild(panel);
+  }else{
+   fallback.style.display="block";
+  }
+ }
 })();
 </script></body></html>

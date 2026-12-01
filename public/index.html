@@ -3,43 +3,166 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090b08">
-<meta name="description" content="SOL — a golden sunflower built from procedural C geometry, points, and light.">
-<title>SOL — A Study in Light</title>
+<meta name="theme-color" content="#000000">
+<title>Sol</title>
 <style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{color:#f2eedf;background:#090b08;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.stage{position:relative;width:100%;height:100%;min-height:420px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 68% 48%,rgba(115,91,25,.16),transparent 34%),radial-gradient(ellipse at 28% 76%,rgba(35,69,35,.12),transparent 38%),#090b08}.stage:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:72px 72px;mask-image:linear-gradient(to bottom,transparent,black 18%,black 82%,transparent)}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}.topbar{position:absolute;top:max(27px,env(safe-area-inset-top));left:clamp(22px,4.4vw,68px);right:clamp(22px,4.4vw,68px);display:flex;justify-content:space-between;gap:18px;color:rgba(226,222,201,.54);font-size:9px;font-weight:650;letter-spacing:.19em;text-transform:uppercase;pointer-events:none}.mark{color:#edc65d}.intro{position:absolute;left:clamp(24px,9.2vw,142px);top:50%;width:min(330px,34vw);transform:translateY(-53%);pointer-events:none;text-shadow:0 2px 30px rgba(0,0,0,.45)}.eyebrow{margin:0 0 18px;color:#edc65d;font-size:9px;font-weight:650;letter-spacing:.23em;text-transform:uppercase}h1{margin:0 0 8px -5px;font:400 clamp(76px,10vw,150px)/.78 Georgia,"Times New Roman",serif;letter-spacing:-.085em}h1 span{color:#edc65d}.species{margin:22px 0 0;color:rgba(242,238,223,.83);font:italic clamp(15px,1.5vw,20px) Georgia,"Times New Roman",serif}.description{max-width:260px;margin:16px 0 0;color:rgba(226,222,201,.54);font-size:11px;line-height:1.8}.controls{position:absolute;left:clamp(22px,4.4vw,68px);bottom:max(25px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:16px;color:rgba(226,222,201,.54);font-size:9px;letter-spacing:.14em;text-transform:uppercase}.controls button{border:1px solid rgba(231,224,187,.16);border-radius:999px;background:rgba(16,19,14,.72);color:#f2eedf;padding:9px 13px;font:inherit;letter-spacing:inherit;cursor:pointer}.controls button:hover,.controls button:focus-visible{border-color:rgba(237,198,93,.7);color:#edc65d;outline:0}.readout{position:absolute;right:clamp(22px,4.4vw,68px);bottom:max(31px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;color:rgba(226,222,201,.54);font-size:9px;letter-spacing:.13em;text-transform:uppercase;pointer-events:none}.readout:before{content:"";width:5px;height:5px;border-radius:50%;background:#8fa47b;box-shadow:0 0 12px rgba(143,164,123,.65)}.error{position:absolute;bottom:75px;left:50%;transform:translateX(-50%);width:min(90vw,520px);color:#f0a58d;font-size:12px;text-align:center;display:none}@media(max-width:700px){.stage{min-height:480px}.topbar{font-size:8px;letter-spacing:.14em}.intro{top:auto;left:25px;bottom:108px;width:min(260px,68vw);transform:none}.eyebrow{margin-bottom:13px;font-size:8px}h1{font-size:clamp(72px,20vw,110px)}.species{margin-top:15px;font-size:16px}.description{max-width:210px;margin-top:10px;font-size:10px}.controls{bottom:max(22px,env(safe-area-inset-bottom));gap:10px}.controls button{padding:8px 11px}.hint,.readout{display:none}}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+body{background:#000}
+canvas{display:block;width:100%;height:100%;background:#000;touch-action:none}
 </style>
 </head>
 <body>
-<main class="stage" aria-label="An animated procedural sunflower">
-<canvas id="scene" aria-label="Three-dimensional golden sunflower made from animated points"></canvas>
-<header class="topbar"><span><span class="mark">●</span> Botanical studies / 01</span><span>Procedural form · C / WebAssembly</span></header>
-<section class="intro"><p class="eyebrow">Helianthus annuus</p><h1>SOL<span>.</span></h1><p class="species">A study in light.</p><p class="description">A sunflower assembled from mathematics, thousands of points, and a little movement.</p></section>
-<div class="controls"><button id="pause" type="button" aria-pressed="false">Pause motion</button><span class="hint">Move your pointer to explore</span></div>
-<div class="readout">Live geometry</div><p class="error" id="error" role="status"></p>
-</main>
+<canvas id="flower" aria-label="Animated golden sunflower"></canvas>
 <script>
 (async()=>{
-const canvas=document.getElementById('scene'),button=document.getElementById('pause'),error=document.getElementById('error');
-const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false});
-if(!gl)throw Error('WebGL is unavailable in this browser.');
-const {instance}=await WebAssembly.instantiate(await (await fetch('./sunflower.wasm')).arrayBuffer(),{}),w=instance.exports;
-w.build_scene();const mem=w.memory.buffer,pc=w.get_points_count(),lc=w.get_lines_count();
-const points=new Float32Array(mem,w.get_points_ptr(),pc*8),lines=new Float32Array(mem,w.get_lines_ptr(),lc*8);
-const vs=`attribute vec3 aPosition;attribute vec3 aColor;attribute float aSize,aSeed;uniform float uTime,uAspect,uScaleX,uYaw,uPitch,uPixelRatio,uLineMode;varying vec3 vColor;varying float vAlpha;void main(){vec3 p=aPosition;float drift=sin(uTime*.62+p.y*.82+aSeed*5.1);p.x+=drift*.012;p.z+=cos(uTime*.54+p.y*.9+aSeed*4.4)*.014;p.y+=sin(uTime*.43+aSeed*7.)*.006;float cy=cos(uYaw),sy=sin(uYaw),cx=cos(uPitch),sx=sin(uPitch);vec3 y=vec3(p.x*cy-p.z*sy,p.y,p.x*sy+p.z*cy);vec3 q=vec3(y.x,y.y*cx-y.z*sx,y.y*sx+y.z*cx);float depth=4.65-q.z;gl_Position=vec4(q.x*3.*uScaleX/uAspect,q.y*1.88,-q.z*.015,depth);gl_PointSize=uLineMode>.5?1.:clamp(aSize*uPixelRatio*2.7/(depth*.22),1.,8.);vColor=aColor;vAlpha=uLineMode>.5?aSize:1.;}`;
-const fs=`precision mediump float;uniform float uLineMode;varying vec3 vColor;varying float vAlpha;void main(){if(uLineMode>.5){gl_FragColor=vec4(vColor,vAlpha);}else{float d=distance(gl_PointCoord,vec2(.5));float core=1.-smoothstep(.22,.5,d),halo=1.-smoothstep(.08,.5,d);gl_FragColor=vec4(vColor,core*.82+halo*.18);}}`;
-function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
-const program=gl.createProgram(),v=shader(gl.VERTEX_SHADER,vs),f=shader(gl.FRAGMENT_SHADER,fs);gl.attachShader(program,v);gl.attachShader(program,f);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);gl.deleteShader(v);gl.deleteShader(f);
-const attr={p:gl.getAttribLocation(program,'aPosition'),c:gl.getAttribLocation(program,'aColor'),s:gl.getAttribLocation(program,'aSize'),r:gl.getAttribLocation(program,'aSeed')},u={};for(const n of ['uTime','uAspect','uScaleX','uYaw','uPitch','uPixelRatio','uLineMode'])u[n]=gl.getUniformLocation(program,n);
-function buffer(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return b;}const pb=buffer(points),lb=buffer(lines);
-function bind(b){gl.bindBuffer(gl.ARRAY_BUFFER,b);const s=32;gl.enableVertexAttribArray(attr.p);gl.vertexAttribPointer(attr.p,3,gl.FLOAT,false,s,0);gl.enableVertexAttribArray(attr.c);gl.vertexAttribPointer(attr.c,3,gl.FLOAT,false,s,12);gl.enableVertexAttribArray(attr.s);gl.vertexAttribPointer(attr.s,1,gl.FLOAT,false,s,24);gl.enableVertexAttribArray(attr.r);gl.vertexAttribPointer(attr.r,1,gl.FLOAT,false,s,28);}
-let width=1,height=1,dpr=1;function resize(){dpr=Math.min(devicePixelRatio||1,2);width=innerWidth;height=innerHeight;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);gl.viewport(0,0,canvas.width,canvas.height);}addEventListener('resize',resize,{passive:true});resize();
-const mouse={x:0,y:0,tx:0,ty:0};addEventListener('pointermove',e=>{mouse.tx=(e.clientX/width-.5)*2;mouse.ty=(e.clientY/height-.5)*2;},{passive:true});let paused=false,time=0,last=performance.now(),raf=0;
-function pause(value){paused=value;button.textContent=paused?'Resume motion':'Pause motion';button.setAttribute('aria-pressed',String(paused));}button.addEventListener('click',()=>pause(!paused));addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();pause(!paused);}});
-gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);
-function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;if(!paused)time+=dt;mouse.x+=(mouse.tx-mouse.x)*.035;mouse.y+=(mouse.ty-mouse.y)*.035;const aspect=canvas.width/canvas.height;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(u.uTime,time);gl.uniform1f(u.uAspect,aspect);gl.uniform1f(u.uScaleX,Math.min(1,aspect/.72));gl.uniform1f(u.uYaw,Math.sin(time*.2)*.055+mouse.x*.17);gl.uniform1f(u.uPitch,Math.sin(time*.16+.8)*.025+mouse.y*.075);gl.uniform1f(u.uPixelRatio,dpr);gl.uniform1f(u.uLineMode,1);bind(lb);gl.depthMask(false);gl.drawArrays(gl.LINES,0,lc);gl.uniform1f(u.uLineMode,0);bind(pb);gl.depthMask(true);gl.drawArrays(gl.POINTS,0,pc);raf=requestAnimationFrame(frame);}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else{last=performance.now();raf=requestAnimationFrame(frame);}});raf=requestAnimationFrame(frame);
-})().catch(e=>{const n=document.getElementById('error');n.textContent='The flower could not be initialized: '+e.message;n.style.display='block';});
+const canvas=document.getElementById('flower');
+const gl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:true});
+if(!gl)throw new Error('WebGL is unavailable');
+
+const response=await fetch('./sunflower.wasm');
+if(!response.ok)throw new Error('The flower geometry could not be loaded');
+const {instance}=await WebAssembly.instantiate(await response.arrayBuffer(),{});
+const wasm=instance.exports;
+wasm.build_scene();
+
+const points=new Float32Array(wasm.memory.buffer,wasm.get_points_ptr(),wasm.get_points_count()*8);
+const lines=new Float32Array(wasm.memory.buffer,wasm.get_lines_ptr(),wasm.get_lines_count()*8);
+
+const vertexSource=`
+precision mediump float;
+attribute vec3 aPosition;
+attribute vec3 aColor;
+attribute float aSize;
+attribute float aSeed;
+uniform float uTime;
+uniform float uPixelRatio;
+uniform float uLineMode;
+varying vec3 vColor;
+varying float vAlpha;
+void main(){
+  vec3 p=aPosition;
+  float sway=sin(uTime*0.65+p.y*0.8+aSeed*5.1);
+  p.x+=sway*0.009;
+  p.z+=cos(uTime*0.52+p.y*0.9+aSeed*4.4)*0.012;
+  p.y+=sin(uTime*0.42+aSeed*7.0)*0.004;
+  gl_Position=vec4((p.x-0.22)*0.44,(p.y-0.46)*0.44,-p.z*0.12,1.0);
+  gl_PointSize=uLineMode>0.5?1.0:clamp(aSize*uPixelRatio*2.3,1.0,7.0);
+  vColor=aColor;
+  vAlpha=uLineMode>0.5?aSize:1.0;
+}`;
+
+const fragmentSource=`
+precision mediump float;
+uniform float uLineMode;
+varying vec3 vColor;
+varying float vAlpha;
+void main(){
+  if(uLineMode>0.5){
+    gl_FragColor=vec4(vColor,vAlpha);
+  }else{
+    float d=distance(gl_PointCoord,vec2(0.5));
+    float core=1.0-smoothstep(0.18,0.5,d);
+    gl_FragColor=vec4(vColor,core);
+  }
+}`;
+
+function compile(type,source){
+  const shader=gl.createShader(type);
+  gl.shaderSource(shader,source);
+  gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){
+    throw new Error(gl.getShaderInfoLog(shader));
+  }
+  return shader;
+}
+
+const program=gl.createProgram();
+const vertex=compile(gl.VERTEX_SHADER,vertexSource);
+const fragment=compile(gl.FRAGMENT_SHADER,fragmentSource);
+gl.attachShader(program,vertex);
+gl.attachShader(program,fragment);
+gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS)){
+  throw new Error(gl.getProgramInfoLog(program));
+}
+gl.useProgram(program);
+gl.deleteShader(vertex);
+gl.deleteShader(fragment);
+
+const attributes={
+  position:gl.getAttribLocation(program,'aPosition'),
+  color:gl.getAttribLocation(program,'aColor'),
+  size:gl.getAttribLocation(program,'aSize'),
+  seed:gl.getAttribLocation(program,'aSeed')
+};
+const uniforms={
+  time:gl.getUniformLocation(program,'uTime'),
+  pixelRatio:gl.getUniformLocation(program,'uPixelRatio'),
+  lineMode:gl.getUniformLocation(program,'uLineMode')
+};
+
+function makeBuffer(data){
+  const buffer=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  return buffer;
+}
+const pointBuffer=makeBuffer(points);
+const lineBuffer=makeBuffer(lines);
+
+function bindBuffer(buffer){
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  const stride=32;
+  gl.enableVertexAttribArray(attributes.position);
+  gl.vertexAttribPointer(attributes.position,3,gl.FLOAT,false,stride,0);
+  gl.enableVertexAttribArray(attributes.color);
+  gl.vertexAttribPointer(attributes.color,3,gl.FLOAT,false,stride,12);
+  gl.enableVertexAttribArray(attributes.size);
+  gl.vertexAttribPointer(attributes.size,1,gl.FLOAT,false,stride,24);
+  gl.enableVertexAttribArray(attributes.seed);
+  gl.vertexAttribPointer(attributes.seed,1,gl.FLOAT,false,stride,28);
+}
+
+let pixelRatio=1;
+function resize(){
+  pixelRatio=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(innerWidth*pixelRatio);
+  canvas.height=Math.round(innerHeight*pixelRatio);
+  gl.viewport(0,0,canvas.width,canvas.height);
+}
+window.addEventListener('resize',resize,{passive:true});
+resize();
+
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+gl.enable(gl.DEPTH_TEST);
+gl.depthFunc(gl.LEQUAL);
+gl.clearColor(0,0,0,1);
+
+let time=0;
+let last=performance.now();
+function render(now){
+  time+=(Math.min(now-last,50))/1000;
+  last=now;
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(uniforms.time,time);
+  gl.uniform1f(uniforms.pixelRatio,pixelRatio);
+
+  gl.uniform1f(uniforms.lineMode,1);
+  bindBuffer(lineBuffer);
+  gl.depthMask(false);
+  gl.drawArrays(gl.LINES,0,wasm.get_lines_count());
+
+  gl.uniform1f(uniforms.lineMode,0);
+  bindBuffer(pointBuffer);
+  gl.depthMask(true);
+  gl.drawArrays(gl.POINTS,0,wasm.get_points_count());
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+})().catch(error=>console.error('Sol flower:',error));
 </script>
 </body>
 </html>

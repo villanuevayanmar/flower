@@ -7,6 +7,8 @@ on:
     paths:
       - "src/flower.c"
       - "scripts/build-wasm.sh"
+      - "scripts/wasm-smoke.mjs"
+      - "scripts/native-smoke.c"
       - ".github/workflows/build-wasm.yml"
   workflow_dispatch:
 
@@ -22,6 +24,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang lld
+      - name: Native geometry smoke test
+        run: cc -std=c11 -O2 scripts/native-smoke.c -o /tmp/flower-native-smoke && /tmp/flower-native-smoke
       - name: Compile C geometry
         run: sh ./scripts/build-wasm.sh
       - name: Verify WebAssembly output

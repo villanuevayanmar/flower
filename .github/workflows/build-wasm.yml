@@ -1,0 +1,39 @@
+name: Build flower WebAssembly
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/flower.c"
+      - "scripts/build-wasm.sh"
+      - ".github/workflows/build-wasm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install WebAssembly compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+      - name: Compile C geometry
+        run: sh ./scripts/build-wasm.sh
+      - name: Verify WebAssembly output
+        run: node scripts/wasm-smoke.mjs
+      - name: Commit compiled module
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/flower.wasm
+          if git diff --cached --quiet; then
+            echo "WebAssembly module is already up to date"
+            exit 0
+          fi
+          git commit -m "Build flower WebAssembly"
+          git push origin HEAD:main

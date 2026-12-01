@@ -97,7 +97,8 @@ __attribute__((visibility("default"))) void build_scene(void){
  add_leaf((float[3]){.12f,-.48f,-.18f},(float[3]){.85f,.25f,.15f},1.30f,.25f);
  add_leaf((float[3]){-.04f,-1.12f,-.18f},(float[3]){-.82f,.18f,.10f},1.15f,.23f);
  add_leaf((float[3]){.14f,-1.65f,-.15f},(float[3]){.74f,.30f,.14f},.94f,.20f);
- add_calyx(c1,a1,.155f);add_calyx(c2,a2,.160f);add_calyx(c3,a3,.140f);add_calyx(bud,ab,.105f);\n add_bloom(c1,a1,.86f,.22f);add_bloom(c2,a2,.90f,1.18f);add_bloom(c3,a3,.78f,2.05f);add_bud(bud,ab,.70f);
+ add_calyx(c1,a1,.155f);add_calyx(c2,a2,.160f);add_calyx(c3,a3,.140f);add_calyx(bud,ab,.105f);
+ add_bloom(c1,a1,.86f,.22f);add_bloom(c2,a2,.90f,1.18f);add_bloom(c3,a3,.78f,2.05f);add_bud(bud,ab,.70f);
  for(int i=0;i<1700;i++){float x=rangef(-1.65f,1.65f),y=rangef(-.05f,2.45f),z=rangef(-.65f,.8f);if(rnd()>.38f)continue;float sh=rangef(.55f,1);put(x,y,z,1,.68f*sh,.16f*sh,rangef(1,2.1f));}
 }
 __attribute__((visibility("default"))) int get_points_ptr(void){return (int)(uintptr_t)points;}

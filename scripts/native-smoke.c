@@ -13,6 +13,6 @@ int main(void){
   tag_counts[(int)points[i].kind]++;
  }
  for(int i=0;i<10;i++)if(!tag_counts[i])return 5;
- printf("Native C smoke test passed: %d points; all 10 plant-part tags present.\\n",point_count);
+ printf("Native C smoke test passed: %d points; all 10 plant-part tags present.\n",point_count);
  return 0;
 }

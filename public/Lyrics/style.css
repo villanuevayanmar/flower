@@ -69,8 +69,8 @@
     position: absolute;
     left: clamp(16px, 3.5vw, 60px);
     top: 0;
-    width: max-content;
-    min-width: calc(100vw - clamp(32px, 7vw, 120px));
+    width: calc(100vw - clamp(32px, 7vw, 120px));
+    min-width: 0;
     padding: 80px 0 60vh 0;
     display: flex;
     flex-direction: column;
@@ -81,8 +81,11 @@
   /* Line Row: Line number + code, left-aligned, responsive font */
   .row {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     justify-content: flex-start;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     text-align: left;
     min-height: 1.9em;
     padding: 4px 0;
@@ -90,7 +93,7 @@
     font-weight: 600;
     line-height: 1.35;
     letter-spacing: 0.015em;
-    white-space: pre;
+    white-space: normal;
     opacity: 0.16;
     filter: blur(3px);
     transform: scale(0.97);
@@ -142,16 +145,27 @@
   /* Code Line Container */
   .code-line {
     display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
     align-items: baseline;
+    align-content: flex-start;
     justify-content: flex-start;
+    min-width: 0;
+    max-width: 100%;
     text-align: left;
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     position: relative;
   }
 
   /* Word Tokens - Anchored to left bottom so zoom NEVER expands backwards into gutter */
   .tok {
     display: inline-block;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     vertical-align: baseline;
     opacity: 0.6;
     transform: scale(1.0) translateY(0);
@@ -174,7 +188,7 @@
   .tok.word-zoom {
     opacity: 1 !important;
     transform: scale(1.08) translateY(-2px) !important;
-    margin-right: clamp(14px, 1.8vw, 24px) !important;
+    margin-right: clamp(8px, 1vw, 14px) !important;
     text-shadow: 0 0 20px currentColor !important;
     filter: brightness(1.25) !important;
     z-index: 20;

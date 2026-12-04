@@ -6,6 +6,14 @@ const scriptStart=html.indexOf('<script>');
 const scriptEnd=html.indexOf('</script>',scriptStart+8);
 if(scriptStart<0||scriptEnd<0)throw Error('Missing inline renderer script');
 new vm.Script(html.slice(scriptStart+8,scriptEnd),{filename:'public/index.html'});
+if(!html.includes('id="music-stage"')||!html.includes('id="yt-player"'))throw Error('YouTube player stage is missing');
+if(!html.includes('width:200px;height:200px')||!html.includes('width:200px;height:200px;border:0'))throw Error('YouTube player must remain at least 200x200');
+if(!html.includes('top:218px')||!html.includes('height:calc(100% - 218px)'))throw Error('Flower canvas must stay below the music player');
+if(!html.includes('window.onYouTubeIframeAPIReady=function()'))throw Error('YouTube IFrame API initialization is missing');
+if(!html.includes('onAutoplayBlocked:function()'))throw Error('Autoplay-blocked handling is missing');
+if(!html.includes('event.target.playVideo()'))throw Error('Player ready playback request is missing');
+if(!html.includes('canvas.clientWidth*dpr')||!html.includes('canvas.clientHeight*dpr'))throw Error('Renderer must size its viewport to the reserved flower canvas');
+
 const vertexShader=html.match(/const vs="([\s\S]*?)";\s*const fs=/)?.[1];
 const fragmentShader=html.match(/const fs="([\s\S]*?)";/)?.[1];
 if(!vertexShader||!fragmentShader)throw Error('Could not extract WebGL shaders');

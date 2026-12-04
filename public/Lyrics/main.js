@@ -107,7 +107,8 @@ const timeline = [
 
   const START_DELAY = 0.0;
   const BASE_CHAR_TIME = 0.052;
-  const CAMERA_LEAD = 0.45;
+  const CAMERA_LEAD = 0.62;
+  const CAMERA_ANCHORS = [0.20, 0.27, 0.19, 0.25, 0.21, 0.28, 0.18, 0.26, 0.20, 0.24];
 
   let cursorTime = START_DELAY;
   timeline.forEach((item) => {
@@ -184,11 +185,14 @@ const timeline = [
     rowsContainer.appendChild(rowEl);
 
     lineNodes.push({
+      index: lineIndex,
       rowEl,
       codeLineEl,
       tokens: tokenData,
       start: lineStartTime,
       end: lineStartTime + lineDuration,
+      typingTime: typeTotalTime,
+      duration: lineDuration,
       text: item.text,
       zoom: item.zoom,
       zoomOut: item.zoomOut,
@@ -434,23 +438,26 @@ const timeline = [
     const viewW = viewportEl.clientWidth;
     const viewH = viewportEl.clientHeight;
 
-    let preferredScale = 1.16;
-    if (cameraLine.zoom) {
-      preferredScale = 1.24;
-    } else if (cameraLine.zoomOut) {
-      preferredScale = 1.08;
-    } else if (cameraLine.glitch) {
-      preferredScale = 1.20;
-    }
-    targetCamScale = preferredScale;
+    const lineElapsed = clamp(currentTime - cameraLine.start, 0, cameraLine.duration);
+    const typingProgress = clamp(lineElapsed / Math.max(cameraLine.typingTime, 0.001), 0, 1);
+    const pauseDuration = Math.max(0.001, cameraLine.duration - cameraLine.typingTime);
+    const pauseProgress = clamp((lineElapsed - cameraLine.typingTime) / pauseDuration, 0, 1);
+    const zoomIn = typingProgress * typingProgress * (3 - 2 * typingProgress);
+    const zoomOut = pauseProgress * pauseProgress * (3 - 2 * pauseProgress);
+    let preferredScale = 1.04 + (zoomIn * 0.28) - (zoomOut * 0.18);
+    if (cameraLine.zoom) preferredScale += 0.06;
+    else if (cameraLine.zoomOut) preferredScale -= 0.06;
+    else if (cameraLine.glitch) preferredScale += 0.04;
+    targetCamScale = clamp(preferredScale, 1.0, 1.38);
 
     const lineRowEl = cameraLine.rowEl;
     const gutterLeft = getAbsoluteX(lineRowEl);
 
     const lineCenterY = lineRowEl.offsetTop + lineRowEl.offsetHeight / 2;
-    targetCamY = (viewH / 2) - (lineCenterY * targetCamScale);
+    const lyricAnchor = CAMERA_ANCHORS[cameraLine.index % CAMERA_ANCHORS.length];
+    targetCamY = (viewH * lyricAnchor) - (lineCenterY * targetCamScale);
 
-    const leftMargin = clamp(24, viewW * 0.05, 75);
+    const leftMargin = clamp(24, viewW * (cameraLine.index % 2 ? 0.11 : 0.055), 75);
     const baseCamX = leftMargin - (gutterLeft * targetCamScale);
 
     let desiredCamX = baseCamX;
@@ -477,9 +484,9 @@ const timeline = [
       isInitialFrame = false;
     }
 
-    const smoothLerpY = 1 - Math.exp(-dt * 9.0);
-    const smoothLerpX = 1 - Math.exp(-dt * 9.0);
-    const smoothLerpScale = 1 - Math.exp(-dt * 7.0);
+    const smoothLerpY = 1 - Math.exp(-dt * 5.2);
+    const smoothLerpX = 1 - Math.exp(-dt * 5.2);
+    const smoothLerpScale = 1 - Math.exp(-dt * 4.0);
 
     curCamY += (targetCamY - curCamY) * smoothLerpY;
     curCamX += (targetCamX - curCamX) * smoothLerpX;

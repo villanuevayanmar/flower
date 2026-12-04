@@ -10,15 +10,22 @@ const lyricsHtml=fs.readFileSync(new URL('../public/Lyrics/index.html',import.me
 const lyricsJs=fs.readFileSync(new URL('../public/Lyrics/main.js',import.meta.url),'utf8');
 const lyricsCss=fs.readFileSync(new URL('../public/Lyrics/style.css',import.meta.url),'utf8');
 new vm.Script(lyricsJs,{filename:'public/Lyrics/main.js'});
-if(!html.includes('id="viewport"')||!html.includes('id="audio-status"'))throw Error('Integrated lyrics header is missing');
+if(!html.includes('id="viewport"')||!html.includes('id="audio-status"'))throw Error('Integrated lyrics layer is missing');
+if(!html.includes('#viewport{position:fixed;inset:0;width:100%;height:100%;background:transparent'))throw Error('Lyrics layer must occupy the full viewport behind the flower');
+if(!html.includes('canvas{position:absolute;inset:0;display:block;width:100%;height:100%;background:transparent'))throw Error('Flower canvas must remain centered over the full viewport');
 if(!html.includes('href="./Lyrics/style.css"')||!html.includes('src="./Lyrics/main.js"'))throw Error('Integrated lyrics assets are not linked');
-if(!html.includes('top:var(--lyrics-height)')||!html.includes('height:calc(100% - var(--lyrics-height))'))throw Error('Flower canvas must remain below the lyrics header');
+if(!html.includes('alpha:true')||!html.includes('gl.clearColor(0,0,0,0)'))throw Error('Flower canvas must preserve transparency for the lyric layer');
 if(html.includes('youtube.com')||html.includes('yt-player'))throw Error('Obsolete YouTube embed remains in the flower page');
 if(!lyricsHtml.includes('class="lyrics-standalone"')||!lyricsHtml.includes('src="./main.js"'))throw Error('Standalone Lyrics preview is incomplete');
 if(!lyricsCss.includes('body.lyrics-standalone #viewport'))throw Error('Standalone Lyrics layout is missing');
+if(!lyricsCss.includes('font-size: clamp(22px, 5vw, 46px)'))throw Error('Lyrics must use larger cinematic typography');
+if(!lyricsCss.includes('display: none;'))throw Error('A full-screen black curtain must not hide the flower');
 if(!lyricsJs.includes("new URL('./assets/about_you.mp3', document.currentScript.src)"))throw Error('Local MP3 path is not resolved from the Lyrics folder');
 if(!lyricsJs.includes('TAP ANYWHERE FOR SOUND'))throw Error('Autoplay fallback hint is missing');
 if(!lyricsJs.includes("window.addEventListener('pointerdown', unlockAudio"))throw Error('Touch-to-start audio fallback is missing');
+if(!lyricsJs.includes('const CAMERA_ANCHORS = [')||!lyricsJs.includes('viewH * lyricAnchor'))throw Error('Lyric camera focus positions are missing');
+if(!lyricsJs.includes('zoomIn * 0.28')||!lyricsJs.includes('zoomOut * 0.18'))throw Error('Cinematic zoom in/out pulse is missing');
+if(!lyricsJs.includes('Math.exp(-dt * 4.0)'))throw Error('Camera zoom should use smooth easing');
 for(const asset of ['about_you.mp3','css3.png','html5.png','js.png','mp3.jpeg']){
  const file=new URL('../public/Lyrics/assets/'+asset,import.meta.url);
  if(!fs.existsSync(file)||fs.statSync(file).size===0)throw Error('Missing Lyrics asset: '+asset);

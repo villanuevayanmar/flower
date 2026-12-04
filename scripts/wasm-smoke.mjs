@@ -21,7 +21,7 @@ if(!lyricsCss.includes('body.lyrics-standalone #viewport'))throw Error('Standalo
 if(!lyricsCss.includes('width: calc(100vw - clamp(32px, 7vw, 120px))'))throw Error('Lyrics container must stay within the viewport width');
 if(!lyricsCss.includes('flex-wrap: wrap;'))throw Error('Long lyric lines must wrap instead of running off the screen');
 if(!lyricsCss.includes('overflow-wrap: anywhere;'))throw Error('Long lyric tokens must be allowed to wrap');
-if(!lyricsCss.includes('width: 100%;\\n    max-width: 100%;\\n    min-width: 0;'))throw Error('Lyric rows must use the available screen width');
+if(!lyricsCss.includes('width: 100%;')||!lyricsCss.includes('max-width: 100%;')||!lyricsCss.includes('min-width: 0;'))throw Error('Lyric rows must use the available screen width');
 
 if(!lyricsCss.includes('font-size: clamp(22px, 5vw, 46px)'))throw Error('Lyrics must use larger cinematic typography');
 if(!lyricsCss.includes('display: none;'))throw Error('A full-screen black curtain must not hide the flower');

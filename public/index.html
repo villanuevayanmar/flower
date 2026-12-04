@@ -7,7 +7,12 @@
 body{position:fixed;inset:0}canvas{position:absolute;inset:0;display:block;width:100%;height:100%;background:#000;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid #f3c64e;outline-offset:-6px}
 #fallback{display:none;position:absolute;width:min(94vw,94vh);height:min(94vw,94vh);left:50%;top:50%;transform:translate(-50%,-50%)}
+#music{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;width:200px;height:200px;z-index:3;border:1px solid rgba(240,195,80,.25);border-radius:10px;overflow:hidden;background:#090909;box-shadow:0 8px 30px #0009}
+#music iframe{display:block;width:200px;height:200px;border:0}
+#track{position:fixed;top:max(216px,calc(env(safe-area-inset-top) + 206px));left:12px;z-index:3;color:rgba(255,226,157,.76);font:11px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 1px 8px #000;pointer-events:none}
+@media(max-height:620px){#music{width:160px;height:160px}#music iframe{width:160px;height:160px}#track{top:max(176px,calc(env(safe-area-inset-top) + 166px))}}
 </style></head><body>
+<div id="music" aria-label="YouTube music player"><iframe id="yt-player" title="The 1975 — About You" src="https://www.youtube.com/embed/tGv7CUutzqQ?autoplay=1&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=https%3A%2F%2Fflower-yanmar.vercel.app" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div id="track" aria-hidden="true">ABOUT YOU · THE 1975</div>
 <canvas id="flower" role="img" tabindex="0" aria-label="Interactive 3D golden-yellow flower bouquet. Drag to rotate; use arrow keys to look around and Home to reset." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"></canvas>
 <svg id="fallback" viewBox="0 0 500 700" role="img" aria-label="Golden-yellow flower with green leaves.">
 <defs><radialGradient id="p"><stop stop-color="#fff3a0"/><stop offset=".55" stop-color="#ffd83d"/><stop offset="1" stop-color="#d98a08"/></radialGradient><radialGradient id="c"><stop stop-color="#7a340c"/><stop offset="1" stop-color="#211006"/></radialGradient></defs>
@@ -16,6 +21,15 @@ canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid #f3c64e;out
 </svg>
 <script>
 (async()=>{
+ const player=document.getElementById("yt-player");
+ let musicStarted=false;
+ function startMusic(){
+  if(musicStarted)return;
+  musicStarted=true;
+  try{player.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideo",args:[]}),"https://www.youtube.com");}catch(_){}
+ }
+ document.addEventListener("pointerdown",startMusic,{once:true,passive:true});
+ document.addEventListener("keydown",startMusic,{once:true});
  const canvas=document.getElementById("flower"),fallback=document.getElementById("fallback");
  try{
   const gl=canvas.getContext("webgl",{alpha:false,antialias:false,depth:true,powerPreference:"high-performance"});

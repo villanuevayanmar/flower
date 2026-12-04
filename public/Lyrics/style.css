@@ -69,8 +69,8 @@
     position: absolute;
     left: clamp(16px, 3.5vw, 60px);
     top: 0;
-    width: calc(100vw - clamp(32px, 7vw, 120px));
-    min-width: 0;
+    width: max-content;
+    min-width: 100vw;
     padding: 80px 0 60vh 0;
     display: flex;
     flex-direction: column;
@@ -81,11 +81,11 @@
   /* Line Row: Line number + code, left-aligned, responsive font */
   .row {
     display: flex;
-    align-items: flex-start;
+    align-items: baseline;
     justify-content: flex-start;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
+    width: max-content;
+    max-width: none;
+    min-width: max-content;
     text-align: left;
     min-height: 1.9em;
     padding: 4px 0;
@@ -93,9 +93,9 @@
     font-weight: 600;
     line-height: 1.35;
     letter-spacing: 0.015em;
-    white-space: normal;
-    opacity: 0.16;
-    filter: blur(3px);
+    white-space: pre;
+    opacity: 0.88;
+    filter: blur(0.45px);
     transform: scale(0.97);
     transform-origin: left center;
     transition:
@@ -133,8 +133,8 @@
 
   /* Past Line */
   .row.past-line {
-    opacity: 0.26;
-    filter: blur(1.2px);
+    opacity: 0.76;
+    filter: blur(0.18px);
     transform: scale(0.99);
   }
 
@@ -145,29 +145,29 @@
   /* Code Line Container */
   .code-line {
     display: flex;
-    flex: 1 1 0;
-    flex-wrap: wrap;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
     align-items: baseline;
-    align-content: flex-start;
     justify-content: flex-start;
-    min-width: 0;
-    max-width: 100%;
+    width: max-content;
+    min-width: max-content;
+    max-width: none;
     text-align: left;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    white-space: pre;
+    overflow-wrap: normal;
     position: relative;
   }
 
   /* Word Tokens - Anchored to left bottom so zoom NEVER expands backwards into gutter */
   .tok {
     display: inline-block;
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 100%;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    flex: 0 0 auto;
+    min-width: max-content;
+    max-width: none;
+    white-space: pre;
+    overflow-wrap: normal;
     vertical-align: baseline;
-    opacity: 0.6;
+    opacity: 0.94;
     transform: scale(1.0) translateY(0);
     transform-origin: left bottom;
     transition:
@@ -181,7 +181,7 @@
   }
 
   .row.active-line .tok {
-    opacity: 0.72;
+    opacity: 1;
   }
 
   /* Normal Active Word Zoom - scale + subtle glow */

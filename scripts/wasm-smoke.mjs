@@ -18,11 +18,12 @@ if(!html.includes('alpha:true')||!html.includes('gl.clearColor(0,0,0,0)'))throw 
 if(html.includes('youtube.com')||html.includes('yt-player'))throw Error('Obsolete YouTube embed remains in the flower page');
 if(!lyricsHtml.includes('class="lyrics-standalone"')||!lyricsHtml.includes('src="./main.js"'))throw Error('Standalone Lyrics preview is incomplete');
 if(!lyricsCss.includes('body.lyrics-standalone #viewport'))throw Error('Standalone Lyrics layout is missing');
-if(!lyricsCss.includes('width: calc(100vw - clamp(32px, 7vw, 120px))'))throw Error('Lyrics container must stay within the viewport width');
-if(!lyricsCss.includes('flex-wrap: wrap;'))throw Error('Long lyric lines must wrap instead of running off the screen');
-if(!lyricsCss.includes('overflow-wrap: anywhere;'))throw Error('Long lyric tokens must be allowed to wrap');
-if(!lyricsCss.includes('width: 100%;')||!lyricsCss.includes('max-width: 100%;')||!lyricsCss.includes('min-width: 0;'))throw Error('Lyric rows must use the available screen width');
-
+if(!lyricsCss.includes('width: max-content;'))throw Error('Lyrics should remain a continuous horizontal backdrop');
+if(!lyricsCss.includes('white-space: pre;'))throw Error('Lyric phrases must stay on a single line');
+if(!lyricsCss.includes('flex-wrap: nowrap;'))throw Error('Lyric tokens must not wrap into extra rows');
+if(!lyricsCss.includes('overflow-wrap: normal;'))throw Error('Long lyric phrases must pan horizontally, not break');
+if(!lyricsCss.includes('opacity: 0.88;'))throw Error('Background lyrics must remain visibly present');
+if(!lyricsCss.includes('opacity: 0.76;'))throw Error('Previous lyric lines must remain visible in the background');
 if(!lyricsCss.includes('font-size: clamp(22px, 5vw, 46px)'))throw Error('Lyrics must use larger cinematic typography');
 if(!lyricsCss.includes('display: none;'))throw Error('A full-screen black curtain must not hide the flower');
 if(!lyricsJs.includes("new URL('./assets/about_you.mp3', document.currentScript.src)"))throw Error('Local MP3 path is not resolved from the Lyrics folder');

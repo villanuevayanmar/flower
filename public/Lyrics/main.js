@@ -1,4 +1,4 @@
-const AUDIO_FILE = 'assets/about_you.mp3';
+const AUDIO_FILE = new URL('./assets/about_you.mp3', document.currentScript.src).href;
 let MASTER_SPEED = 1.0;
 const BLACK_PAUSE_END = 3.5;
 const AUTO_LOOP = true;
@@ -21,6 +21,8 @@ const timeline = [
   const rowsContainer = document.getElementById('rows-container');
   const viewportEl = document.getElementById('viewport');
   const blackCurtain = document.getElementById('black-curtain');
+  const audioStatus = document.getElementById('audio-status');
+  const setAudioStatus = (message) => { if (audioStatus) audioStatus.textContent = message; };
 
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const GLITCH_GLYPHS = "!@#$%^&*()_+-=[]{}|;:,.<>?/01XZ#~";
@@ -233,8 +235,17 @@ const timeline = [
       audioEl.playbackRate = MASTER_SPEED;
       audioEl.play().then(() => {
         hasAudio = true;
-      }).catch(() => {});
+        setAudioStatus('');
+      }).catch((error) => {
+        if (!hasAudio) {
+          setAudioStatus(error && error.name === 'NotAllowedError'
+            ? 'TAP ANYWHERE FOR SOUND'
+            : 'AUDIO COULD NOT START');
+        }
+      });
     };
+    audioEl.addEventListener('playing', () => setAudioStatus(''));
+    audioEl.addEventListener('error', () => setAudioStatus('AUDIO FILE COULD NOT LOAD'));
 
     audioEl.addEventListener('canplaythrough', playAudio, { once: true });
     playAudio();
@@ -251,12 +262,7 @@ const timeline = [
     });
 
     const unlockAudio = () => {
-      if (audioEl && audioEl.paused) {
-        audioEl.playbackRate = MASTER_SPEED;
-        audioEl.play().then(() => {
-          hasAudio = true;
-        }).catch(() => {});
-      }
+      if (audioEl && audioEl.paused) playAudio();
     };
     window.addEventListener('click', unlockAudio, { once: true });
     window.addEventListener('keydown', unlockAudio, { once: true });
@@ -493,7 +499,7 @@ const timeline = [
     if (audioEl) {
       audioEl.currentTime = 0;
       audioEl.playbackRate = MASTER_SPEED;
-      audioEl.play().catch(() => {});
+      audioEl.play().catch(() => setAudioStatus('TAP ANYWHERE FOR SOUND'));
     }
 
     pauseOffset = 0;

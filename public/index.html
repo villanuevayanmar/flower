@@ -1,24 +1,60 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000"><meta name="description" content="An interactive 3D bouquet of golden-yellow flowers, built with C, WebAssembly, and WebGL."><title>Flower</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="An interactive 3D flower bouquet with a synchronized code-typing music scene.">
+<title>Flower — About You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./Lyrics/style.css">
 <style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
-body{position:fixed;inset:0}canvas{position:absolute;top:218px;right:0;bottom:0;left:0;display:block;width:100%;height:calc(100% - 218px);background:#000;touch-action:none;cursor:grab}
-canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid #f3c64e;outline-offset:-6px}
-#fallback{display:none;position:absolute;width:min(94vw,calc(94vh - 218px));height:min(94vw,calc(94vh - 218px));left:50%;top:calc(218px + (100% - 218px)/2);transform:translate(-50%,-50%)}
-#music-stage{position:relative;z-index:2;width:100%;height:218px;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 12px;background:#000}
-#music{flex:0 0 200px;width:200px;height:200px;overflow:hidden;border:1px solid rgba(240,195,80,.25);border-radius:9px;background:#090909;box-shadow:0 8px 30px #0009}
-#music iframe{display:block;width:200px;height:200px;border:0}
-#music-meta{min-width:0;max-width:180px;color:rgba(255,226,157,.82);font:11px/1.55 system-ui,sans-serif;letter-spacing:.12em;text-align:left;text-shadow:0 1px 8px #000}
-#track{font-size:12px;font-weight:600;letter-spacing:.15em}
-#music-hint{margin-top:8px;color:rgba(255,226,157,.52);font-size:9px;letter-spacing:.08em}
-#music{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;width:200px;height:200px;z-index:3;border:1px solid rgba(240,195,80,.25);border-radius:10px;overflow:hidden;background:#090909;box-shadow:0 8px 30px #0009}
-#music iframe{display:block;width:200px;height:200px;border:0}
-#track{position:fixed;top:max(216px,calc(env(safe-area-inset-top) + 206px));left:12px;z-index:3;color:rgba(255,226,157,.76);font:11px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 1px 8px #000;pointer-events:none}
-@media(max-height:620px){#music{width:160px;height:160px}#music iframe{width:160px;height:160px}#track{top:max(176px,calc(env(safe-area-inset-top) + 166px))}}
-</style></head><body>
-<div id="music-stage"><div id="music" aria-label="YouTube music player"><iframe id="yt-player" title="The 1975 — About You" src="https://www.youtube.com/embed/tGv7CUutzqU?autoplay=1&controls=0&playsinline=1&rel=0&enablejsapi=1&origin=https%3A%2F%2Fflower-yanmar.vercel.app" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div id="music-meta"><div id="track">ABOUT YOU<br>THE 1975</div><div id="music-hint" aria-live="polite"></div></div></div>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+body{position:fixed;inset:0}
+:root{--lyrics-height:clamp(170px,27.25vh,218px)}
+canvas{position:absolute;top:var(--lyrics-height);right:0;bottom:0;left:0;display:block;width:100%;height:calc(100% - var(--lyrics-height));background:#000;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:2px solid #f3c64e;outline-offset:-6px}
+#fallback{display:none;position:absolute;width:min(94vw,calc(94vh - var(--lyrics-height)));height:min(94vw,calc(94vh - var(--lyrics-height)));left:50%;top:calc(var(--lyrics-height) + (100% - var(--lyrics-height))/2);transform:translate(-50%,-50%)}
+@media(max-height:620px){:root{--lyrics-height:170px}}
+</style>
+</head>
+<body>
+
+<div id="viewport">
+  <div id="speed-badge">SPEED: 1.0x</div>
+  <div id="audio-status" aria-live="polite">TRYING TO START AUDIO</div>
+  <div id="black-curtain"></div>
+  <div id="camera">
+    <div id="rows-container">
+      <div class="file-tab-card">
+        <div class="file-tab">
+          <img class="html-icon" src="./Lyrics/assets/html5.png" alt="HTML5" width="12" height="12">
+          <span class="tab-title">index.html</span>
+        </div>
+        <span class="tab-separator">|</span>
+        <div class="file-tab">
+          <img class="css-icon" src="./Lyrics/assets/css3.png" alt="CSS3" width="12" height="12">
+          <span class="tab-title">style.css</span>
+        </div>
+        <span class="tab-separator">|</span>
+        <div class="file-tab">
+          <img class="js-icon" src="./Lyrics/assets/js.png" alt="JavaScript" width="12" height="12">
+          <span class="tab-title">main.js</span>
+        </div>
+        <span class="tab-separator">|</span>
+        <div class="file-tab">
+          <img class="mp3-icon" src="./Lyrics/assets/mp3.jpeg" alt="MP3" width="12" height="12">
+          <span class="tab-title">about_you.mp3</span>
+        </div>
+        <span class="tab-close">×</span>
+      </div>
+    </div>
+  </div>
+</div>
 <canvas id="flower" role="img" tabindex="0" aria-label="Interactive 3D golden-yellow flower bouquet. Drag to rotate; use arrow keys to look around and Home to reset." aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"></canvas>
 <svg id="fallback" viewBox="0 0 500 700" role="img" aria-label="Golden-yellow flower with green leaves.">
 <defs><radialGradient id="p"><stop stop-color="#fff3a0"/><stop offset=".55" stop-color="#ffd83d"/><stop offset="1" stop-color="#d98a08"/></radialGradient><radialGradient id="c"><stop stop-color="#7a340c"/><stop offset="1" stop-color="#211006"/></radialGradient></defs>
@@ -27,38 +63,7 @@ canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid #f3c64e;out
 </svg>
 <script>
 (async()=>{
- const player=document.getElementById("yt-player");
- let ytPlayer=null,ytReady=false;
- function startMusic(){
-  if(ytReady&&ytPlayer){
-   try{ytPlayer.playVideo();}catch(_){}
-  }else{
-   try{player.contentWindow.postMessage(JSON.stringify({event:"command",func:"playVideo",args:[]}),"https://www.youtube.com");}catch(_){}
-  }
- }
- window.onYouTubeIframeAPIReady=function(){
-  ytPlayer=new YT.Player("yt-player",{
-   events:{
-    onReady:function(event){
-     ytReady=true;
-     try{event.target.playVideo();}catch(_){}
-     document.getElementById("music-hint").textContent="TAP ANYWHERE TO START THE MUSIC";
-    },
-    onStateChange:function(event){
-     if(event.data===1)document.getElementById("music-hint").textContent="";
-    },
-    onAutoplayBlocked:function(){
-     document.getElementById("music-hint").textContent="TAP ANYWHERE TO START THE MUSIC";
-    }
-   }
-  });
- };
- const ytApi=document.createElement("script");
- ytApi.src="https://www.youtube.com/iframe_api";
- document.head.appendChild(ytApi);
- document.addEventListener("pointerdown",startMusic,{passive:true});
- document.addEventListener("keydown",startMusic);
- const canvas=document.getElementById("flower"),fallback=document.getElementById("fallback");
+const canvas=document.getElementById("flower"),fallback=document.getElementById("fallback");
  try{
   const gl=canvas.getContext("webgl",{alpha:false,antialias:false,depth:true,powerPreference:"high-performance"});
   if(!gl)throw Error("WebGL unavailable");
@@ -97,4 +102,7 @@ canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid #f3c64e;out
   }
  }
 })();
-</script></body></html>
+</script>
+<script src="./Lyrics/main.js"></script>
+</body>
+</html>

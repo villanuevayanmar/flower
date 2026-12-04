@@ -21,7 +21,7 @@
     --c-gutter: #363636;  /* Inactive line number color */
   }
 
-  html, body {
+  body.lyrics-standalone {
     width: 100%;
     height: 100%;
     overflow: hidden;
@@ -34,11 +34,22 @@
 
   /* Fullscreen Viewport */
   #viewport {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--lyrics-height, 218px);
+    background: var(--bg-color);
+    overflow: hidden;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  body.lyrics-standalone #viewport {
     position: relative;
     width: 100vw;
     height: 100vh;
-    background: var(--bg-color);
-    overflow: hidden;
+    z-index: auto;
   }
 
   /* Camera Container */
@@ -73,11 +84,11 @@
     align-items: baseline;
     justify-content: flex-start;
     text-align: left;
-    min-height: 2.2em;
-    padding: 6px 0;
-    font-size: clamp(30px, 4.5vw, 52px);
+    min-height: 1.9em;
+    padding: 4px 0;
+    font-size: clamp(15px, 4.2vw, 26px);
     font-weight: 600;
-    line-height: 1.6;
+    line-height: 1.35;
     letter-spacing: 0.015em;
     white-space: pre;
     opacity: 0.16;
@@ -94,11 +105,11 @@
   /* Line Numbers in Gutter */
   .ln {
     flex: none;
-    width: clamp(48px, 6vw, 75px);
-    padding-right: clamp(18px, 2.5vw, 36px);
+    width: clamp(32px, 5vw, 48px);
+    padding-right: clamp(8px, 1.2vw, 18px);
     text-align: right;
     color: var(--c-gutter);
-    font-size: clamp(14px, 2vw, 20px);
+    font-size: clamp(10px, 1.6vw, 14px);
     font-weight: 400;
     user-select: none;
     transition: color 0.35s ease, opacity 0.35s ease;
@@ -335,7 +346,7 @@
     margin-bottom: 0;
     margin-left: calc(clamp(48px, 6vw, 75px) + clamp(18px, 2.5vw, 36px));
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'JetBrains Mono', monospace;
-    font-size: clamp(13px, 1.8vw, 15px);
+    font-size: clamp(10px, 1.2vw, 12px);
     color: #ffffff;
     box-shadow:
       0 -2px 12px rgba(0, 122, 204, 0.08),
@@ -348,8 +359,8 @@
   .file-tab {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 12px 8px;
+    gap: 6px;
+    padding: 4px 8px 5px;
   }
 
   .tab-separator {
@@ -367,8 +378,8 @@
 
   .file-tab-card .html-icon {
     flex-shrink: 0;
-    width: 15px;
-    height: 15px;
+    width: 12px;
+    height: 12px;
     object-fit: contain;
   }
 
@@ -409,10 +420,10 @@
   /* HUD Speed Badge */
   #speed-badge {
     position: fixed;
-    top: 20px;
+    top: 42px;
     right: clamp(12px, 2.5vw, 24px);
     font-family: 'JetBrains Mono', Consolas, monospace;
-    font-size: clamp(11px, 1.8vw, 13px);
+    font-size: 9px;
     font-weight: 700;
     color: #ff5370;
     background: rgba(15, 15, 20, 0.88);
@@ -431,3 +442,18 @@
     opacity: 1;
     transform: translateY(0);
   }
+
+
+/* Small audio status; it never overlaps the flower canvas. */
+#audio-status {
+  position: absolute;
+  top: 12px;
+  right: clamp(12px, 2.5vw, 24px);
+  z-index: 10001;
+  color: rgba(255, 226, 157, 0.72);
+  font: 9px/1.4 'JetBrains Mono', Consolas, monospace;
+  letter-spacing: 0.09em;
+  text-align: right;
+  pointer-events: none;
+  text-shadow: 0 1px 8px #000;
+}

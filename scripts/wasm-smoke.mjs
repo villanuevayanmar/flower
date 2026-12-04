@@ -6,13 +6,24 @@ const scriptStart=html.indexOf('<script>');
 const scriptEnd=html.indexOf('</script>',scriptStart+8);
 if(scriptStart<0||scriptEnd<0)throw Error('Missing inline renderer script');
 new vm.Script(html.slice(scriptStart+8,scriptEnd),{filename:'public/index.html'});
-if(!html.includes('id="music-stage"')||!html.includes('id="yt-player"'))throw Error('YouTube player stage is missing');
-if(!html.includes('width:200px;height:200px')||!html.includes('width:200px;height:200px;border:0'))throw Error('YouTube player must remain at least 200x200');
-if(!html.includes('top:218px')||!html.includes('height:calc(100% - 218px)'))throw Error('Flower canvas must stay below the music player');
-if(!html.includes('window.onYouTubeIframeAPIReady=function()'))throw Error('YouTube IFrame API initialization is missing');
-if(!html.includes('onAutoplayBlocked:function()'))throw Error('Autoplay-blocked handling is missing');
-if(!html.includes('event.target.playVideo()'))throw Error('Player ready playback request is missing');
-if(!html.includes('canvas.clientWidth*dpr')||!html.includes('canvas.clientHeight*dpr'))throw Error('Renderer must size its viewport to the reserved flower canvas');
+const lyricsHtml=fs.readFileSync(new URL('../public/Lyrics/index.html',import.meta.url),'utf8');
+const lyricsJs=fs.readFileSync(new URL('../public/Lyrics/main.js',import.meta.url),'utf8');
+const lyricsCss=fs.readFileSync(new URL('../public/Lyrics/style.css',import.meta.url),'utf8');
+new vm.Script(lyricsJs,{filename:'public/Lyrics/main.js'});
+if(!html.includes('id="viewport"')||!html.includes('id="audio-status"'))throw Error('Integrated lyrics header is missing');
+if(!html.includes('href="./Lyrics/style.css"')||!html.includes('src="./Lyrics/main.js"'))throw Error('Integrated lyrics assets are not linked');
+if(!html.includes('top:var(--lyrics-height)')||!html.includes('height:calc(100% - var(--lyrics-height))'))throw Error('Flower canvas must remain below the lyrics header');
+if(html.includes('youtube.com')||html.includes('yt-player'))throw Error('Obsolete YouTube embed remains in the flower page');
+if(!lyricsHtml.includes('class="lyrics-standalone"')||!lyricsHtml.includes('src="./main.js"'))throw Error('Standalone Lyrics preview is incomplete');
+if(!lyricsCss.includes('body.lyrics-standalone #viewport'))throw Error('Standalone Lyrics layout is missing');
+if(!lyricsJs.includes("new URL('./assets/about_you.mp3', document.currentScript.src)"))throw Error('Local MP3 path is not resolved from the Lyrics folder');
+if(!lyricsJs.includes('TAP ANYWHERE FOR SOUND'))throw Error('Autoplay fallback hint is missing');
+if(!lyricsJs.includes("window.addEventListener('pointerdown', unlockAudio"))throw Error('Touch-to-start audio fallback is missing');
+for(const asset of ['about_you.mp3','css3.png','html5.png','js.png','mp3.jpeg']){
+ const file=new URL('../public/Lyrics/assets/'+asset,import.meta.url);
+ if(!fs.existsSync(file)||fs.statSync(file).size===0)throw Error('Missing Lyrics asset: '+asset);
+}
+if(fs.statSync(new URL('../public/Lyrics/assets/about_you.mp3',import.meta.url)).size<100000)throw Error('MP3 asset is unexpectedly small');
 
 const vertexShader=html.match(/const vs="([\s\S]*?)";\s*const fs=/)?.[1];
 const fragmentShader=html.match(/const fs="([\s\S]*?)";/)?.[1];

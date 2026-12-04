@@ -21,6 +21,7 @@ const timeline = [
   const rowsContainer = document.getElementById('rows-container');
   const viewportEl = document.getElementById('viewport');
   const blackCurtain = document.getElementById('black-curtain');
+  window.__flowerSceneCamera = { x: 0, y: 0, scale: 1 };
   const audioStatus = document.getElementById('audio-status');
   const setAudioStatus = (message) => { if (audioStatus) audioStatus.textContent = message; };
 
@@ -471,6 +472,23 @@ const timeline = [
     }
     targetCamX = desiredCamX;
 
+    // The bouquet is fixed at the center of the virtual scene. Limit the camera
+    // so its center remains inside a safe on-screen area while the lyrics are followed.
+    const flowerSafeLeft = viewW * 0.24;
+    const flowerSafeRight = viewW * 0.76;
+    const flowerSafeTop = viewH * 0.22;
+    const flowerSafeBottom = viewH * 0.78;
+    targetCamX = clamp(
+      targetCamX,
+      flowerSafeLeft - (viewW * targetCamScale * 0.5),
+      flowerSafeRight - (viewW * targetCamScale * 0.5)
+    );
+    targetCamY = clamp(
+      targetCamY,
+      flowerSafeTop - (viewH * targetCamScale * 0.5),
+      flowerSafeBottom - (viewH * targetCamScale * 0.5)
+    );
+
     let tremorX = 0, tremorY = 0;
     if (isViolentGlitch) {
       tremorX = (Math.random() - 0.5) * 4.0;
@@ -496,6 +514,11 @@ const timeline = [
     const finalCamY = curCamY + tremorY;
 
     cameraEl.style.transform = `translate3d(${finalCamX.toFixed(2)}px, ${finalCamY.toFixed(2)}px, 0) scale(${curCamScale.toFixed(4)})`;
+
+    // Convert the DOM camera's pixel transform into WebGL clip-space translation.
+    window.__flowerSceneCamera.x = (2 * finalCamX / Math.max(viewW, 1)) + curCamScale - 1;
+    window.__flowerSceneCamera.y = 1 - curCamScale - (2 * finalCamY / Math.max(viewH, 1));
+    window.__flowerSceneCamera.scale = curCamScale;
   }
 
   function restartExperience() {

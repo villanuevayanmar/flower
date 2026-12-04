@@ -8,7 +8,7 @@ The movement model is inspired by plant biomechanics research on wind-induced be
 
 ## Lyrics scene
 
-The uploaded code-typing animation is organized in `public/Lyrics/`. The Flower page renders the full-screen lyric camera behind a transparent WebGL canvas. The bouquet stays centered in the foreground while the lyrics move, reframe, and zoom in and out behind it. The local MP3 and tab icons are stored in `public/Lyrics/assets/`. The standalone animation can be opened at `/Lyrics/`.
+The uploaded code-typing animation is organized in `public/Lyrics/`. The Flower page renders the full-screen lyric camera behind a transparent WebGL canvas. The bouquet is fixed at the center of the virtual scene. The WebGL renderer shares the lyric camera's pan and zoom, so the flower moves across the screen naturally as the camera follows each phrase. Camera bounds keep the bouquet in frame. The local MP3 and tab icons are stored in `public/Lyrics/assets/`. The standalone animation can be opened at `/Lyrics/`.
 
 Audio attempts to autoplay. Mobile browsers may block autoplay until the first tap or key press; the page then shows a small prompt. The audio file is served as a public asset with this public repository.
 

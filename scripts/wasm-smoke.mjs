@@ -32,6 +32,12 @@ for(const asset of ['about_you.mp3','css3.png','html5.png','js.png','mp3.jpeg'])
 }
 if(fs.statSync(new URL('../public/Lyrics/assets/about_you.mp3',import.meta.url)).size<100000)throw Error('MP3 asset is unexpectedly small');
 
+if(!html.includes('uniform vec3 uSceneCamera;'))throw Error('WebGL flower is not connected to the shared scene camera');
+if(!html.includes('clipPos=clipPos*uSceneCamera.z+uSceneCamera.xy'))throw Error('Flower shader does not apply the shared camera transform');
+if(!html.includes('gl.uniform3f(sceneCameraLoc,sceneCamera.x,sceneCamera.y,sceneCamera.scale)'))throw Error('Flower renderer does not receive the lyric camera transform');
+if(!lyricsJs.includes('window.__flowerSceneCamera = { x: 0, y: 0, scale: 1 }'))throw Error('Shared camera state is not initialized');
+if(!lyricsJs.includes('window.__flowerSceneCamera.x = (2 * finalCamX'))throw Error('Lyrics camera translation is not synchronized with the flower');
+if(!lyricsJs.includes('flowerSafeLeft = viewW * 0.24')||!lyricsJs.includes('flowerSafeBottom = viewH * 0.78'))throw Error('Flower camera visibility bounds are missing');
 const vertexShader=html.match(/const vs="([\s\S]*?)";\s*const fs=/)?.[1];
 const fragmentShader=html.match(/const fs="([\s\S]*?)";/)?.[1];
 if(!vertexShader||!fragmentShader)throw Error('Could not extract WebGL shaders');

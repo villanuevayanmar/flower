@@ -25,9 +25,15 @@ if(!lyricsCss.includes('overflow-wrap: normal;'))throw Error('Long lyric phrases
 if(!lyricsCss.includes('opacity: 1;'))throw Error('Lyrics must render at full opacity');
 if(lyricsCss.includes('opacity: 0.88;')||lyricsCss.includes('opacity: 0.76;')||lyricsCss.includes('opacity: 0.85;'))throw Error('Background lyric rows must not be dimmed');
 if(!lyricsCss.includes('filter: none;'))throw Error('Background lyrics must not be blurred');
-if(!lyricsJs.includes('const lyricRightLimit = viewW * 0.78;'))throw Error('Long lyric lines must scroll inside the viewport');
-if(!lyricsJs.includes('activeLine.codeLineEl.style.transform'))throw Error('Active lyric line scrolling is missing');
-if(!lyricsJs.includes('CAMERA_X_ANCHORS'))throw Error('Camera movement between lyric phrases is missing');
+if(!lyricsJs.includes('const MAX_VISIBLE_LINE_CHARS = 20;'))throw Error('Mobile-safe lyric line limit is missing');
+if(!lyricsJs.includes('item.text.length > MAX_VISIBLE_LINE_CHARS'))throw Error('Lyric line length guard is missing');
+if(!lyricsJs.includes('const cursorScreenX = (cursorAbsX * targetCamScale) + baseCamX;'))throw Error('Camera must follow the typing cursor instead of scrolling text independently');
+if(!lyricsJs.includes('if (cursorScreenX > rightLimit)'))throw Error('Camera cursor framing is missing');
+if(lyricsJs.includes('activeCodeScroll')||lyricsJs.includes('CAMERA_X_ANCHORS'))throw Error('Independent lyric line scrolling should be removed');
+if(!lyricsJs.includes('cameraGroup.typingTime'))throw Error('Grouped lyric lines must preserve their original zoom timing');
+for(const phrase of ['Do you think I have', 'forgotten?', "something 'bout you", "that now I can't", 'I think about you', 'About you']){
+ if(!lyricsJs.includes(phrase))throw Error('Missing lyric phrase: '+phrase);
+}
 if(!lyricsCss.includes('font-size: clamp(22px, 5vw, 46px)'))throw Error('Lyrics must use larger cinematic typography');
 if(!lyricsCss.includes('display: none;'))throw Error('A full-screen black curtain must not hide the flower');
 if(!lyricsJs.includes("new URL('./assets/about_you.mp3', document.currentScript.src)"))throw Error('Local MP3 path is not resolved from the Lyrics folder');

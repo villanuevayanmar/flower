@@ -3,18 +3,37 @@ let MASTER_SPEED = 1.0;
 const BLACK_PAUSE_END = 3.5;
 const AUTO_LOOP = true;
 
-const timeline = [
-  { speed: 0.728000000, pause: 2.10, text: 'do.you( "think" ){ i: "have_forgotten?" };', zoom: false, zoomOut: false, glitch: false },
-  { speed: 0.753103448, pause: 2.10, text: 'do.you( "think" ){ i: "have_forgotten?" };', zoom: false, zoomOut: false, glitch: false },
-  { speed: 0.484545455, pause: 0.80, text: 'do.you( "think" ){ i: "have_forgotten" };', zoom: false, zoomOut: false, glitch: false },
-  { speed: 1.225714286, pause: 3.80, text: 'about( "you" ){ ???: "????" };', zoom: false, zoomOut: false, glitch: false },
-  { speed: 0.762666667, pause: 0.40, text: 'there.was( "something_about_you" ){ that: "now_i_cant_remember" };', zoom: false, zoomOut: false, glitch: false },
-  { speed: 0.811707317, pause: 0.80, text: 'its.the( "same_damn_thing" ){ that: "made_my_heart_surrender" };', zoom: false, zoomOut: false, glitch: false },
-  { speed: 0.651313131, pause: 0.45, text: 'ill.miss( "you_on_a_train" ){ ill: "miss_you_in_the_mornin" };', zoom: false, zoomOut: false, glitch: false },
-  { speed: 0.693333333, pause: 0.50, text: 'i.never( "know" ){ what: "to_think_about" };', zoom: false, zoomOut: false, glitch: false },
-  { speed: 0.832000000, pause: 4.00, text: 'i.think( "about" ){ you: "air" };', zoom: false, zoomOut: false, glitch: false },
-  { speed: 1.560000000, pause: 3.50, text: 'about( "you" ){ imissyou: "air" };', zoom: false, zoomOut: false, glitch: false }
+const timelineGroups = [
+  { speed: 0.728000000, pause: 2.10, sourceText: 'do.you( "think" ){ i: "have_forgotten?" };', lines: ['Do you think I have', 'forgotten?'] },
+  { speed: 0.753103448, pause: 2.10, sourceText: 'do.you( "think" ){ i: "have_forgotten?" };', lines: ['Do you think I have', 'forgotten?'] },
+  { speed: 0.484545455, pause: 0.80, sourceText: 'do.you( "think" ){ i: "have_forgotten" };', lines: ['Do you think I have'] },
+  { speed: 1.225714286, pause: 3.80, sourceText: 'about( "you" ){ ???: "????" };', lines: ['forgotten about you?'] },
+  { speed: 0.762666667, pause: 0.40, sourceText: 'there.was( "something_about_you" ){ that: "now_i_cant_remember" };', lines: ['And there was', "something 'bout you", "that now I can't", 'remember'] },
+  { speed: 0.811707317, pause: 0.80, sourceText: 'its.the( "same_damn_thing" ){ that: "made_my_heart_surrender" };', lines: ["It's the same damn", 'thing', 'that made my heart', 'surrender'] },
+  { speed: 0.651313131, pause: 0.45, sourceText: 'ill.miss( "you_on_a_train" ){ ill: "miss_you_in_the_mornin" };', lines: ['And I miss you', 'on a train,', 'I miss you in the', 'morning'] },
+  { speed: 0.693333333, pause: 0.50, sourceText: 'i.never( "know" ){ what: "to_think_about" };', lines: ['I never know what', 'to think about'] },
+  { speed: 0.832000000, pause: 4.00, sourceText: 'i.think( "about" ){ you: "air" };', lines: ['I think about you'] },
+  { speed: 1.560000000, pause: 3.50, sourceText: 'about( "you" ){ imissyou: "air" };', lines: ['About you'] }
 ];
+
+const MAX_VISIBLE_LINE_CHARS = 20;
+const timeline = timelineGroups.flatMap((group) => {
+  const visibleChars = group.lines.reduce((total, line) => total + line.length, 0);
+  const groupCamera = { start: 0, typingTime: 0, duration: 0 };
+  const speed = group.speed * (visibleChars / group.sourceText.length);
+
+  return group.lines.map((text, index) => ({
+    speed,
+    pause: index === group.lines.length - 1 ? group.pause : 0,
+    text,
+    zoom: false,
+    zoomOut: false,
+    glitch: false,
+    cameraGroup: groupCamera,
+    cameraGroupFirst: index === 0,
+    cameraGroupLast: index === group.lines.length - 1
+  }));
+});
 
 (() => {
   const cameraEl = document.getElementById('camera');
@@ -38,7 +57,7 @@ const timeline = [
     'null', 'undefined', 'not', 'error'
   ]);
 
-  const TOKEN_RE = /(\/\/.*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$'][A-Za-z0-9_$']*)(?=\s*\()|([A-Za-z_$'][A-Za-z0-9_$']*)|([(){}[\]])|([.,;:=<>!&|+\-*\/?%]+)|(\s+)|([\s\S])/g;
+  const TOKEN_RE = /(\/\/.*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$'][A-Za-z0-9_$']*)(?=\s*\()|([A-Za-z_$'][A-Za-z0-9_$]*)|([(){}[\]])|([.,;:=<>!&|+\-*\/?%]+)|(\s+)|([\s\S])/g;
 
   function tokenizeLine(text) {
     const tokens = [];
@@ -49,7 +68,7 @@ const timeline = [
         tokens.push({ raw: matchLeading, cls: '', isWord: false, length: matchLeading.length });
       }
       tokens.push({ raw: '//', cls: 'c-com', isWord: false, length: 2 });
-      
+
       const rest = text.slice(matchLeading.length + 2);
       const COMMENT_RE = /(\s+)|([A-Za-z0-9_@'#$\-]+)|([^\s\w]+)/g;
       let m;
@@ -116,7 +135,7 @@ const timeline = [
     const spd = (typeof item.speed === 'number' && item.speed > 0)
       ? item.speed
       : 1.0;
-    
+
     const pause = (typeof item.pause === 'number' && item.pause >= 0)
       ? item.pause
       : 0.4;
@@ -125,13 +144,25 @@ const timeline = [
     const typingDuration = Math.max(0.3, (charCount * BASE_CHAR_TIME) / spd);
     const totalLineDuration = typingDuration + pause;
 
+    if (item.cameraGroupFirst) {
+      item.cameraGroup.start = cursorTime;
+      item.cameraGroup.typingTime = 0;
+    }
+    item.cameraGroup.typingTime += typingDuration;
     item._start = cursorTime;
     item._typingTime = typingDuration;
     item._duration = totalLineDuration;
     item._end = item._start + totalLineDuration;
 
     cursorTime = item._end;
+    if (item.cameraGroupLast) {
+      item.cameraGroup.duration = item._end - item.cameraGroup.start;
+    }
   });
+
+  if (timeline.some((item) => item.text.length > MAX_VISIBLE_LINE_CHARS)) {
+    throw new Error('A lyric line exceeds the mobile-safe character limit.');
+  }
 
   const TOTAL_LINES = timeline.length;
   const lineNodes = [];
@@ -195,6 +226,7 @@ const timeline = [
       typingTime: typeTotalTime,
       duration: lineDuration,
       text: item.text,
+      cameraGroup: item.cameraGroup,
       zoom: item.zoom,
       zoomOut: item.zoomOut,
       glitch: item.glitch
@@ -297,10 +329,6 @@ const timeline = [
   let targetCamX = 0, targetCamY = 0, targetCamScale = 1.16;
   let activeLineIndex = 0;
   let isInitialFrame = true;
-  let scrolledLineIndex = -1;
-  let activeCodeScroll = 0;
-  let targetCodeScroll = 0;
-  const CAMERA_X_ANCHORS = [0, 0.055, -0.045, 0.075, -0.06, 0.035];
 
   function getAbsoluteX(el) {
     let x = 0;
@@ -346,13 +374,6 @@ const timeline = [
     activeLineIndex = currentLineIdx;
 
     const activeLine = lineNodes[activeLineIndex];
-    if (scrolledLineIndex !== activeLineIndex) {
-      scrolledLineIndex = activeLineIndex;
-      activeCodeScroll = 0;
-      targetCodeScroll = 0;
-      activeLine.codeLineEl.style.transform = 'translate3d(0, 0, 0)';
-    }
-
     const nextLine = lineNodes[activeLineIndex + 1];
     const cameraLine = nextLine && (nextLine.start - currentTime <= CAMERA_LEAD)
       ? nextLine
@@ -411,7 +432,7 @@ const timeline = [
           } else if (currentTime >= tok.start) {
             const progress = clamp((currentTime - tok.start) / (tok.end - tok.start), 0, 1);
             const charsToShow = Math.max(1, Math.floor(progress * tok.length));
-            
+
             if (line.glitch && charsToShow < tok.length && Math.random() > 0.4) {
               const base = tok.raw.slice(0, charsToShow - 1);
               const glitchChar = GLITCH_GLYPHS[Math.floor(Math.random() * GLITCH_GLYPHS.length)];
@@ -450,10 +471,11 @@ const timeline = [
     const viewW = viewportEl.clientWidth;
     const viewH = viewportEl.clientHeight;
 
-    const lineElapsed = clamp(currentTime - cameraLine.start, 0, cameraLine.duration);
-    const typingProgress = clamp(lineElapsed / Math.max(cameraLine.typingTime, 0.001), 0, 1);
-    const pauseDuration = Math.max(0.001, cameraLine.duration - cameraLine.typingTime);
-    const pauseProgress = clamp((lineElapsed - cameraLine.typingTime) / pauseDuration, 0, 1);
+    const cameraGroup = cameraLine.cameraGroup;
+    const lineElapsed = clamp(currentTime - cameraGroup.start, 0, cameraGroup.duration);
+    const typingProgress = clamp(lineElapsed / Math.max(cameraGroup.typingTime, 0.001), 0, 1);
+    const pauseDuration = Math.max(0.001, cameraGroup.duration - cameraGroup.typingTime);
+    const pauseProgress = clamp((lineElapsed - cameraGroup.typingTime) / pauseDuration, 0, 1);
     const zoomIn = typingProgress * typingProgress * (3 - 2 * typingProgress);
     const zoomOut = pauseProgress * pauseProgress * (3 - 2 * pauseProgress);
     let preferredScale = 1.04 + (zoomIn * 0.28) - (zoomOut * 0.18);
@@ -472,13 +494,17 @@ const timeline = [
     const leftMargin = clamp(24, viewW * (cameraLine.index % 2 ? 0.11 : 0.055), 75);
     const baseCamX = leftMargin - (gutterLeft * targetCamScale);
 
-    // Give each phrase a small camera reframe. Long text scrolls within its
-    // own one-line track so the camera does not have to push the flower away.
-    const cameraDrift = CAMERA_X_ANCHORS[cameraLine.index % CAMERA_X_ANCHORS.length];
-    targetCamX = baseCamX + (viewW * cameraDrift);
+    let desiredCamX = baseCamX;
+    if (!isPreFocusingNext && cursorEl && cursorEl.offsetWidth > 0) {
+      const cursorAbsX = getAbsoluteX(cursorEl);
+      const cursorScreenX = (cursorAbsX * targetCamScale) + baseCamX;
+      const rightLimit = viewW * 0.78;
+      if (cursorScreenX > rightLimit) {
+        desiredCamX = baseCamX - (cursorScreenX - rightLimit);
+      }
+    }
+    targetCamX = desiredCamX;
 
-    // The bouquet is fixed at the center of the virtual scene. Limit the camera
-    // so its center remains inside a safe on-screen area while the lyrics are followed.
     const flowerSafeLeft = viewW * 0.24;
     const flowerSafeRight = viewW * 0.76;
     const flowerSafeTop = viewH * 0.22;
@@ -518,23 +544,8 @@ const timeline = [
     const finalCamX = curCamX + tremorX;
     const finalCamY = curCamY + tremorY;
 
-    // Scroll the current phrase horizontally at full font size. This reveals
-    // the complete line progressively without wrapping or shrinking it.
-    const cursorAbsX = getAbsoluteX(cursorEl);
-    const cursorScreenX = (cursorAbsX * curCamScale) + curCamX;
-    const lyricRightLimit = viewW * 0.78;
-    targetCodeScroll = Math.max(
-      0,
-      (cursorScreenX - lyricRightLimit) / Math.max(curCamScale, 0.001)
-    );
-    activeCodeScroll +=
-      (targetCodeScroll - activeCodeScroll) * (1 - Math.exp(-dt * 10));
-    activeLine.codeLineEl.style.transform =
-      `translate3d(${-activeCodeScroll.toFixed(2)}px, 0, 0)`;
-
     cameraEl.style.transform = `translate3d(${finalCamX.toFixed(2)}px, ${finalCamY.toFixed(2)}px, 0) scale(${curCamScale.toFixed(4)})`;
 
-    // Convert the DOM camera's pixel transform into WebGL clip-space translation.
     window.__flowerSceneCamera.x = (2 * finalCamX / Math.max(viewW, 1)) + curCamScale - 1;
     window.__flowerSceneCamera.y = 1 - curCamScale - (2 * finalCamY / Math.max(viewH, 1));
     window.__flowerSceneCamera.scale = curCamScale;
@@ -557,15 +568,11 @@ const timeline = [
     isPaused = false;
     activeLineIndex = 0;
     isInitialFrame = true;
-    scrolledLineIndex = -1;
-    activeCodeScroll = 0;
-    targetCodeScroll = 0;
 
     document.body.classList.remove('hacked-mode');
 
     for (let i = 0; i < TOTAL_LINES; i++) {
       const line = lineNodes[i];
-      line.codeLineEl.style.transform = '';
       line.rowEl.className = 'row' + (line.glitch ? ' glitch-row' : '');
       for (let j = 0; j < line.tokens.length; j++) {
         const tok = line.tokens[j];

@@ -94,8 +94,8 @@
     line-height: 1.35;
     letter-spacing: 0.015em;
     white-space: pre;
-    opacity: 0.88;
-    filter: blur(0.45px);
+    opacity: 1;
+    filter: none;
     transform: scale(0.97);
     transform-origin: left center;
     transition:
@@ -133,8 +133,8 @@
 
   /* Past Line */
   .row.past-line {
-    opacity: 0.76;
-    filter: blur(0.18px);
+    opacity: 1;
+    filter: none;
     transform: scale(0.99);
   }
 
@@ -156,6 +156,7 @@
     white-space: pre;
     overflow-wrap: normal;
     position: relative;
+    will-change: transform;
   }
 
   /* Word Tokens - Anchored to left bottom so zoom NEVER expands backwards into gutter */
@@ -167,7 +168,7 @@
     white-space: pre;
     overflow-wrap: normal;
     vertical-align: baseline;
-    opacity: 0.94;
+    opacity: 1;
     transform: scale(1.0) translateY(0);
     transform-origin: left bottom;
     transition:
@@ -214,7 +215,7 @@
   }
   .row.glitch-row.active-line .tok {
     color: #ff4d6d;
-    opacity: 0.85;
+    opacity: 1;
   }
 
   .row.glitch-row .tok.c-kw      { color: #ff0033; font-weight: 700; }

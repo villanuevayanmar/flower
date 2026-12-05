@@ -22,8 +22,12 @@ if(!lyricsCss.includes('width: max-content;'))throw Error('Lyrics should remain 
 if(!lyricsCss.includes('white-space: pre;'))throw Error('Lyric phrases must stay on a single line');
 if(!lyricsCss.includes('flex-wrap: nowrap;'))throw Error('Lyric tokens must not wrap into extra rows');
 if(!lyricsCss.includes('overflow-wrap: normal;'))throw Error('Long lyric phrases must pan horizontally, not break');
-if(!lyricsCss.includes('opacity: 0.88;'))throw Error('Background lyrics must remain visibly present');
-if(!lyricsCss.includes('opacity: 0.76;'))throw Error('Previous lyric lines must remain visible in the background');
+if(!lyricsCss.includes('opacity: 1;'))throw Error('Lyrics must render at full opacity');
+if(lyricsCss.includes('opacity: 0.88;')||lyricsCss.includes('opacity: 0.76;')||lyricsCss.includes('opacity: 0.85;'))throw Error('Background lyric rows must not be dimmed');
+if(!lyricsCss.includes('filter: none;'))throw Error('Background lyrics must not be blurred');
+if(!lyricsJs.includes('const lyricRightLimit = viewW * 0.78;'))throw Error('Long lyric lines must scroll inside the viewport');
+if(!lyricsJs.includes('activeLine.codeLineEl.style.transform'))throw Error('Active lyric line scrolling is missing');
+if(!lyricsJs.includes('CAMERA_X_ANCHORS'))throw Error('Camera movement between lyric phrases is missing');
 if(!lyricsCss.includes('font-size: clamp(22px, 5vw, 46px)'))throw Error('Lyrics must use larger cinematic typography');
 if(!lyricsCss.includes('display: none;'))throw Error('A full-screen black curtain must not hide the flower');
 if(!lyricsJs.includes("new URL('./assets/about_you.mp3', document.currentScript.src)"))throw Error('Local MP3 path is not resolved from the Lyrics folder');

@@ -297,6 +297,10 @@ const timeline = [
   let targetCamX = 0, targetCamY = 0, targetCamScale = 1.16;
   let activeLineIndex = 0;
   let isInitialFrame = true;
+  let scrolledLineIndex = -1;
+  let activeCodeScroll = 0;
+  let targetCodeScroll = 0;
+  const CAMERA_X_ANCHORS = [0, 0.055, -0.045, 0.075, -0.06, 0.035];
 
   function getAbsoluteX(el) {
     let x = 0;
@@ -342,6 +346,13 @@ const timeline = [
     activeLineIndex = currentLineIdx;
 
     const activeLine = lineNodes[activeLineIndex];
+    if (scrolledLineIndex !== activeLineIndex) {
+      scrolledLineIndex = activeLineIndex;
+      activeCodeScroll = 0;
+      targetCodeScroll = 0;
+      activeLine.codeLineEl.style.transform = 'translate3d(0, 0, 0)';
+    }
+
     const nextLine = lineNodes[activeLineIndex + 1];
     const cameraLine = nextLine && (nextLine.start - currentTime <= CAMERA_LEAD)
       ? nextLine
@@ -461,16 +472,10 @@ const timeline = [
     const leftMargin = clamp(24, viewW * (cameraLine.index % 2 ? 0.11 : 0.055), 75);
     const baseCamX = leftMargin - (gutterLeft * targetCamScale);
 
-    let desiredCamX = baseCamX;
-    if (!isPreFocusingNext && cursorEl && cursorEl.offsetWidth > 0) {
-      const cursorAbsX = getAbsoluteX(cursorEl);
-      const cursorScreenX = (cursorAbsX * targetCamScale) + baseCamX;
-      const rightLimit = viewW * 0.78;
-      if (cursorScreenX > rightLimit) {
-        desiredCamX = baseCamX - (cursorScreenX - rightLimit);
-      }
-    }
-    targetCamX = desiredCamX;
+    // Give each phrase a small camera reframe. Long text scrolls within its
+    // own one-line track so the camera does not have to push the flower away.
+    const cameraDrift = CAMERA_X_ANCHORS[cameraLine.index % CAMERA_X_ANCHORS.length];
+    targetCamX = baseCamX + (viewW * cameraDrift);
 
     // The bouquet is fixed at the center of the virtual scene. Limit the camera
     // so its center remains inside a safe on-screen area while the lyrics are followed.
@@ -513,6 +518,20 @@ const timeline = [
     const finalCamX = curCamX + tremorX;
     const finalCamY = curCamY + tremorY;
 
+    // Scroll the current phrase horizontally at full font size. This reveals
+    // the complete line progressively without wrapping or shrinking it.
+    const cursorAbsX = getAbsoluteX(cursorEl);
+    const cursorScreenX = (cursorAbsX * curCamScale) + curCamX;
+    const lyricRightLimit = viewW * 0.78;
+    targetCodeScroll = Math.max(
+      0,
+      (cursorScreenX - lyricRightLimit) / Math.max(curCamScale, 0.001)
+    );
+    activeCodeScroll +=
+      (targetCodeScroll - activeCodeScroll) * (1 - Math.exp(-dt * 10));
+    activeLine.codeLineEl.style.transform =
+      `translate3d(${-activeCodeScroll.toFixed(2)}px, 0, 0)`;
+
     cameraEl.style.transform = `translate3d(${finalCamX.toFixed(2)}px, ${finalCamY.toFixed(2)}px, 0) scale(${curCamScale.toFixed(4)})`;
 
     // Convert the DOM camera's pixel transform into WebGL clip-space translation.
@@ -538,11 +557,15 @@ const timeline = [
     isPaused = false;
     activeLineIndex = 0;
     isInitialFrame = true;
+    scrolledLineIndex = -1;
+    activeCodeScroll = 0;
+    targetCodeScroll = 0;
 
     document.body.classList.remove('hacked-mode');
 
     for (let i = 0; i < TOTAL_LINES; i++) {
       const line = lineNodes[i];
+      line.codeLineEl.style.transform = '';
       line.rowEl.className = 'row' + (line.glitch ? ' glitch-row' : '');
       for (let j = 0; j < line.tokens.length; j++) {
         const tok = line.tokens[j];
